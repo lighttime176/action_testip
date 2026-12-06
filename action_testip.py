@@ -36,11 +36,11 @@ co.set_argument('--headless=new')
 co.set_paths(browser_path="/opt/google/chrome/google-chrome")
 browser = ChromiumPage(co)
 tab = browser.latest_tab
-tab.get('https://user2.1000ws.top/#/register')
-
-ele = tab.ele('css=#emailPrefix')
-logger.info(ele)
-ele.input('111')
+tab.get('https://www.xiaohongshu.com/explore')
+time.sleep(3)
+# ele = tab.ele('css=#emailPrefix')
+# logger.info(ele)
+# ele.input('111')
 tab.get_screenshot(path=r"./1.png", full_page=True)
 
 
