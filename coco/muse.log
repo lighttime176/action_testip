@@ -1,26 +1,27 @@
 [   0.0s] ===== Muse 注册（Actions）=====
 [   0.0s] 邮箱: g1sdfsvd3@outlook.com | 入口: direct | 节点: -
-[   0.0s] 本次姓名: Daniel Wheeler | 生日: June 13 2000
+[   0.0s] 本次姓名: Michael Edwards | 生日: June 13 2000
 [   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[  12.3s] 打开直连入口1: https://muse.ai/
-[  22.9s]     [截图] shots\01-open-1.png
-[  24.2s]   入口1 命中输入框
-[  24.2s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
-[  24.3s]     [截图] shots\02-landing.png
-[  28.7s]   第1次 值='g1sdfsvd3@outlook.com' Continue=enabled
-[  28.8s]     [截图] shots\03-email-filled.png
-[  32.5s]   邮件基线 284
-[  33.3s]   Continue 已点击 06:11:57
-[  35.3s]   验证码页就绪
-[  35.3s]     [截图] shots\04-code-page.png
-[  50.3s]   邮件到达 | Use code 115517 to log in | ['115517']
-[  50.6s]   验证码 115517
-[  53.6s]   码值 '115517'
-[  54.8s]   下一步: Continue with your Meta Account | We found a Meta Account associated with your info. You c
-[  54.9s]     [截图] shots\05-after-code.png
-[  55.7s]   提交后: Continue with your Meta Account | We found a Meta Account associated with your info. You can use Muse with you
-[  55.8s]     [截图] shots\06-after-confirm.png
-[  56.5s]   再点 Continue
-[  65.5s] RESULT: UNKNOWN 末态: Confirm your age | Choose a secure way to confirm your age. Learn more | Upload ID photosUse a credit card | You can als
-[  65.5s]     [截图] shots\07-final.png
-[  65.5s] EXIT 4
+[   9.0s] 打开直连入口1: https://muse.ai/
+[  19.3s]     [截图] shots\01-open-1.png
+[  19.8s]   入口1 命中输入框
+[  19.9s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
+[  20.0s]     [截图] shots\02-landing.png
+[  24.2s]   第1次 值='g1sdfsvd3@outlook.com' Continue=enabled
+[  24.3s]     [截图] shots\03-email-filled.png
+[  27.7s]   邮件基线 285
+[  28.4s]   Continue 已点击 06:15:09
+[  30.4s]   验证码页就绪
+[  30.5s]     [截图] shots\04-code-page.png
+[  44.4s]   邮件到达 | Use code 193490 to log in | ['193490']
+[  44.6s]   验证码 193490
+[  47.5s]   码值 '193490'
+[  48.7s]   下一步: Continue with your Meta Account | We found a Meta Account associated with your info. You c
+[  48.8s]     [截图] shots\05-after-code.png
+[  49.7s]   提交后: Continue with your Meta Account | We found a Meta Account associated with your info. You can use Muse with you
+[  49.7s]     [截图] shots\06-after-confirm.png
+[  50.5s]   再点 Continue
+[  59.5s] RESULT: RISK 风控拦截（Confirm your age 年龄确认页）
+[  59.5s]   出口只有上传证件/绑卡/关联 IG-FB，脚本无法自动化，不重试
+[  59.5s]     [截图] shots\07-risk-age.png
+[  59.5s] EXIT 1
