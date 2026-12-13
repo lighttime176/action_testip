@@ -832,6 +832,13 @@ def main():
         shot(tab, 'waitlist')
         return 0
 
+    # 直接落到应用界面（已登录状态，Meta 跳过中间确认页）
+    if ('Show in library' in b2 or 'side chats' in b2
+            or 'Chats' in b2 or 'Hey ' in b2):
+        log('RESULT: OK 已进入 Muse 应用（直达）')
+        shot(tab, 'app')
+        return 0
+
     if 'Continue with your Meta' in b2:
         try:
             hm.click_ele(f2.ele('xpath://button[normalize-space()="Continue"]', timeout=5))
