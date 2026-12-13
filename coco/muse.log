@@ -1,27 +1,39 @@
 [   0.0s] ===== Muse 注册（Actions）=====
-[   0.0s] 邮箱: g1sdfsvd3@outlook.com | 入口: direct | 节点: -
-[   0.0s] 本次姓名: Derek Porter | 生日: June 13 2000
+[   0.0s] 邮箱: h1vxcvs33@outlook.com | 入口: direct | 节点: -
+[   0.0s] 本次姓名: Peter Allen | 生日: June 13 2000
 [   0.3s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[   9.7s] 打开直连入口1: https://muse.ai/
-[  20.6s]     [截图] shots\01-open-1.png
-[  21.1s]   入口1 命中输入框
-[  21.2s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
-[  21.2s]     [截图] shots\02-landing.png
-[  25.6s]   第1次 值='g1sdfsvd3@outlook.com' Continue=enabled
-[  25.7s]     [截图] shots\03-email-filled.png
-[  28.6s]   邮件基线 286
-[  29.4s]   Continue 已点击 06:17:45
-[  31.4s]   验证码页就绪
-[  31.4s]     [截图] shots\04-code-page.png
-[  44.1s]   邮件到达 | Use code 415144 to log in | ['415144']
-[  44.4s]   验证码 415144
-[  47.3s]   码值 '415144'
-[  48.5s]   下一步: Continue with your Meta Account | We found a Meta Account associated with your info. You c
-[  48.6s]     [截图] shots\05-after-code.png
-[  49.4s]   提交后: Continue with your Meta Account | We found a Meta Account associated with your info. You can use Muse with you
-[  49.4s]     [截图] shots\06-after-confirm.png
-[  50.2s]   再点 Continue
-[  59.2s] RESULT: RISK 风控拦截（Confirm your age 年龄确认页）
-[  59.2s]   出口只有上传证件/绑卡/关联 IG-FB，脚本无法自动化，不重试
-[  59.2s]     [截图] shots\07-risk-age.png
-[  59.2s] EXIT 1
+[   8.2s] 打开直连入口1: https://muse.ai/
+[  19.2s]     [截图] shots\01-open-1.png
+[  20.4s]   入口1 命中输入框
+[  20.4s]   页面: Log in | Muse, AI that gets it done for you | Muse, AI thatg
+[  20.4s]     [截图] shots\02-landing.png
+[  26.1s]   第1次 值='h1vxcvs33@outlook.com' Continue=enabled
+[  26.1s]     [截图] shots\03-email-filled.png
+[  29.0s]   邮件基线 288
+[  29.6s]   Continue 已点击 06:21:15
+[  31.6s]   验证码页就绪
+[  31.6s]     [截图] shots\04-code-page.png
+[  58.9s]   邮件到达 | Confirm your email for your new Meta account | ['729431']
+[  59.2s]   验证码 729431
+[  62.1s]   码值 '729431'
+[  63.3s]   下一步: Finish creating your account | This information won’t be public. Why do I need to provide 
+[  63.4s]     [截图] shots\05-after-code.png
+[  63.4s]   生日页
+[  64.8s]     Month 展开 option 数=12
+[  65.4s]     Month -> ok
+[  67.0s]     Day 展开 option 数=30
+[  67.5s]     Day -> ok
+[  69.1s]     Year 展开 option 数=150
+[  69.7s]     Year -> ok
+[  69.7s]     生日回读: ['June', '13', '2000']
+[  69.8s]     [截图] shots\06-birthday-filled.png
+[  70.4s]   已点 Confirm（生日）
+[  98.8s]   姓名页
+[ 102.9s]     姓名回读: ['Peter', 'Allen']
+[ 102.9s]     [截图] shots\07-name-filled.png
+[ 103.7s]   已点 Confirm（姓名）
+[ 110.7s]   提交后: Join the waitlist for Muse | Muse isn’t available in your country or region yet. We’ll let you know when it’s 
+[ 110.8s]     [截图] shots\08-after-confirm.png
+[ 110.8s] RESULT: OK_CREATED 账号已创建；Muse 在当前出口地区未开放（waitlist）
+[ 110.8s]     [截图] shots\09-waitlist.png
+[ 110.8s] EXIT 0
