@@ -79,8 +79,8 @@ LAST_POOL = [
     'Willis', 'Wilson', 'Woods', 'Wright', 'Young',
 ]
 
-CODE_WAIT = 100        # 跨洋发信慢，放宽到 100s
-RESEND_WAIT = 70
+CODE_WAIT = 300        # Outlook→163 转发有时晚到 20 分钟以上，放宽到 300s
+RESEND_WAIT = 180
 FIRST, LAST = 'Kevin', 'Luo'     # main 里会随机覆盖
 
 # 直连模式下 muse 的表单结构未经实测，多写几个兜底 selector
