@@ -375,6 +375,13 @@ def dark_modal(f):
         return False
 
 
+def age_blocked(body):
+    """Meta 风控：Confirm your age 页面，只能人工上传证件/绑卡/关联 IG-FB，脚本无解"""
+    b = (body or '').lower()
+    return ('confirm your age' in b
+            or 'choose a secure way to confirm your age' in b)
+
+
 def find_any(f, selectors, timeout=1.2):
     """按候选 selector 逐个试，返回第一个命中的元素"""
     for sel in selectors:
@@ -1163,6 +1170,13 @@ def main():
         log('RESULT: REJECT cannot create')
         return 1
 
+    # 风控：Meta 要求年龄确认（Upload ID / 信用卡 / 关联 IG-FB），账号已建好但不可用
+    if age_blocked(b2):
+        log('RESULT: RISK 风控拦截（Confirm your age 年龄确认页）')
+        log('  出口只有上传证件/绑卡/关联 IG-FB，脚本无法自动化，不重试')
+        shot(tab, 'risk-age')
+        return 1
+
     # 地区限制页：账号已创建成功，只是 Muse 在当前出口地区未开放
     if ('waitlist' in b2.lower()
             or 'not available in your country' in b2.lower()):
@@ -1187,6 +1201,13 @@ def main():
             pass
         f2 = muse_frame(tab) or f2
         b2 = fbody(f2)
+
+    # 点完 Continue with your Meta 之后也可能落到年龄确认页
+    if age_blocked(b2):
+        log('RESULT: RISK 风控拦截（Confirm your age 年龄确认页）')
+        log('  出口只有上传证件/绑卡/关联 IG-FB，脚本无法自动化，不重试')
+        shot(tab, 'risk-age')
+        return 1
 
     # 已有账号被识别 → Muse 引导页，再点一次 Continue 就进主界面
     if 'Get started with Muse' in b2 or 'Your personal AI agent' in b2:
