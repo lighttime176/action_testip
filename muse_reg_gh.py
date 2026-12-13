@@ -79,8 +79,8 @@ LAST_POOL = [
     'Willis', 'Wilson', 'Woods', 'Wright', 'Young',
 ]
 
-CODE_WAIT = 900        # Outlook→163 转发实测会晚 20 分钟以上，首次等 15 分钟
-RESEND_WAIT = 300
+CODE_WAIT = 300        # 用户要求：5 分钟收不到码即判定失败结束，不长时间空等
+RESEND_WAIT = 0        # 0 = 不点 Resend、不追加等待
 FIRST, LAST = 'Kevin', 'Luo'     # main 里会随机覆盖
 
 # 直连模式下 muse 的表单结构未经实测，多写几个兜底 selector
@@ -1090,7 +1090,7 @@ def main():
     shot(tab, 'code-page')
 
     code = mail.wait_code(TARGET_EMAIL, base, CODE_WAIT)
-    if not code:
+    if not code and RESEND_WAIT > 0:
         log('  %ds 没收到，点 Resend' % CODE_WAIT)
         try:
             f.run_js("const a=[...document.querySelectorAll('button,a,div,span')]"
@@ -1099,7 +1099,9 @@ def main():
             pass
         code = mail.wait_code(TARGET_EMAIL, base, RESEND_WAIT)
     if not code:
-        log('RESULT: NO_CODE 收不到验证码')
+        log('RESULT: FAIL 注册失败：没有收到验证码（等待 %ds）' % CODE_WAIT)
+        log('  Meta 已发送，但 %s 的邮件没进 163 收件箱' % TARGET_EMAIL)
+        log('  排查：确认该 Outlook 邮箱已设置转发到 luo1764682172@163.com')
         shot(tab, 'no-code')
         return 2
     log('  验证码', code)
