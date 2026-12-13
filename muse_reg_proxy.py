@@ -487,6 +487,29 @@ def solve_captcha(tab, hm):
 
 
 # ==================== 代理专用：加载 / 白屏 / 后退 ====================
+def inner_frame(tab):
+    """代理里当前的内层 frame。OIDC 阶段 url 会变成 auth.meta.com，
+    这时 muse_frame() 抓不到，必须放宽到"非 shifter 且有内容"的 frame。"""
+    try:
+        frames = list(tab.get_frames())
+    except Exception:
+        return None
+    best, best_len = None, 0
+    for f in frames:
+        try:
+            u = f.url or ''
+            if 'shifter.io' in u or u in ('about:blank', ''):
+                continue
+            if 'muse.ai' in u or 'auth.meta.com' in u or 'facebook.com' in u:
+                return f
+            b = fbody(f)
+            if len(b) > best_len:
+                best, best_len = f, len(b)
+        except Exception:
+            pass
+    return best
+
+
 def proxy_body(tab):
     """代理外层页面的正文，用来判断是不是还卡在 shifter 的连接页"""
     try:
@@ -1427,29 +1450,68 @@ def main():
             return fr0, (fbody(fr0) if fr0 else '')
 
         if ENTRY == 'proxy':
-            # 注意：代理页的 ← 是「退出代理会话」，点了会回到 shifter 首页，
-            # 不是回到 muse。正确做法是重新打开代理 URL：muse.ai 的登录
-            # cookie 已种在浏览器里，重新进就会直接渲染已登录状态。
-            log('  代理模式：重新进入代理（不点 ← ，那会关闭代理会话）')
-            try:
-                tab.get(PROXY.format(c=COUNTRY))
-            except Exception:
-                pass
-            time.sleep(10)
-            solve_captcha(tab, hm)
-            shot(tab, 'proxy-reopen')
-            fr, b = app_here(60, '重开代理后')
+            # 代理会话是服务端保持登录态的，刷新/重开都会丢会话（会回到未登录营销页）。
+            # 必须在同一个代理会话里导航：优先点 Meta 错误页自带的 "Go Back"，
+            # 其次用代理工具栏的地址栏把内层网址改回 muse.ai。
+            fr = inner_frame(tab) or muse_frame(tab)
+            shot(tab, 'oidc-inner')
+            if fr:
+                try:
+                    log('  OIDC 内层 frame:', (fr.url or '')[:70])
+                    r = fr.run_js("""
+                    const a=[...document.querySelectorAll('a,button,[role="button"],div,span')]
+                      .find(function(e){return (e.innerText||'').trim()==='Go Back';});
+                    if(!a) return 'none';
+                    const q=a.getBoundingClientRect();
+                    if(q.width<5||q.height<5) return 'none';
+                    return Math.round(q.x+q.width/2)+','+Math.round(q.y+q.height/2);""")
+                    log('  Go Back:', r)
+                    if r and r != 'none':
+                        cx, cy = [int(float(v)) for v in r.split(',')]
+                        hm.click_xy(cx, cy)
+                except Exception as e:
+                    log('  点 Go Back 异常', type(e).__name__)
+            fr, b = app_here(45, 'Go Back 后')
+            shot(tab, 'after-back')
+
+            # 兜底：把代理工具栏的地址栏改成 https://muse.ai/
+            if not ('Chats' in b or 'Message' in b):
+                try:
+                    r = tab.run_js("""
+                    const ins=[...document.querySelectorAll('input')].filter(function(e){
+                      const q=e.getBoundingClientRect();
+                      return q.top<80 && q.width>180 && q.height>12;
+                    });
+                    if(!ins.length) return 'none';
+                    const e=ins[0]; const q=e.getBoundingClientRect();
+                    e.focus();
+                    return Math.round(q.x+q.width/2)+','+Math.round(q.y+q.height/2);""")
+                    log('  代理地址栏:', r)
+                    if r and r != 'none':
+                        cx, cy = [int(float(v)) for v in r.split(',')]
+                        hm.click_xy(cx, cy)
+                        time.sleep(0.5)
+                        clear_field(tab)
+                        hm.type('https://muse.ai/', fast=True)
+                        time.sleep(0.4)
+                        press_enter(tab)
+                        time.sleep(10)
+                        solve_captcha(tab, hm)
+                        shot(tab, 'proxy-url-nav')
+                        fr, b = app_here(45, '地址栏导航后')
+                except Exception as e:
+                    log('  地址栏导航异常', type(e).__name__)
         else:
             try:
                 tab.back()
             except Exception:
                 pass
             fr, b = app_here(40, '后退后')
-        shot(tab, 'after-back')
+            shot(tab, 'after-back')
 
-        # 兜底 1：刷新代理页，iframe 重新加载 muse.ai（登录 cookie 已种下）
-        if not ('Chats' in b or 'Message' in b):
-            log('  后退没进应用，刷新代理页重新拉起 muse')
+        # 兜底：直连模式刷新重来；代理模式不能刷新（会丢代理会话的登录态）
+        if ENTRY != 'proxy' and not ('Chats' in b or 'Message' in b):
+            log('  后退没进应用，刷新页面重新拉起 muse')
             try:
                 tab.refresh()
             except Exception:
