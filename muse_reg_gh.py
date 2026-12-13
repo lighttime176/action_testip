@@ -1,0 +1,749 @@
+# -*- coding: utf-8 -*-
+r"""
+muse_reg_gh.py —— Muse(muse.ai) 注册脚本【GitHub Actions 专用版】
+
+和本地版 muse_reg.py 的区别：
+  * 不启动本地进程，用 DrissionPage 无头 Chrome（auto_port 自己分配端口）
+  * 默认**直连** https://muse.ai/（runner 在海外，不需要 shifter 网页代理）
+  * 邮箱密码从环境变量读（GitHub Secrets），不写死在代码里
+  * 每步截图存 shots/，日志写 coco/muse.log，由 workflow 提交回仓库
+
+环境变量：
+  TARGET_EMAIL   要注册的邮箱
+  MAIL_USER      收码邮箱（163）
+  MAIL_PASS      163 IMAP 授权码
+  ENTRY          direct(默认) | proxy
+  COUNTRY        proxy 模式下的节点，默认 hk
+
+退出码：0 成功 / 1 被拒 / 2 无验证码 / 3 Continue 不亮 / 4 环境问题
+"""
+import os
+import re
+import sys
+import json
+import time
+import random
+import email
+import imaplib
+from email.header import decode_header
+
+# ============================ 配置 ============================
+TARGET_EMAIL = os.environ.get('TARGET_EMAIL', '').strip()
+MAIL_USER = os.environ.get('MAIL_USER', '').strip()
+MAIL_PASS = os.environ.get('MAIL_PASS', '').strip()
+MAIL_HOST = 'imap.163.com'
+
+ENTRY = os.environ.get('ENTRY', 'direct').strip()      # direct | proxy
+COUNTRY = os.environ.get('COUNTRY', 'hk').strip()
+SHOT_DIR = 'shots'
+LOG_DIR = 'coco'
+
+PROXY = 'https://shifter.io/cn/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F&country={c}'
+MUSE_URL = 'https://muse.ai/'
+
+BIRTH = ('June', '13', '2000')
+FIRST_POOL = [
+    'Adam', 'Alan', 'Andrew', 'Austin', 'Ben', 'Brandon', 'Brian', 'Caleb',
+    'Chris', 'Daniel', 'David', 'Derek', 'Dylan', 'Eric', 'Ethan', 'Evan',
+    'Frank', 'George', 'Henry', 'Ian', 'Jack', 'Jacob', 'James', 'Jason',
+    'Jeremy', 'John', 'Jordan', 'Justin', 'Kevin', 'Kyle', 'Leo', 'Liam',
+    'Lucas', 'Mark', 'Martin', 'Mason', 'Matthew', 'Michael', 'Nathan',
+    'Nicholas', 'Noah', 'Owen', 'Patrick', 'Paul', 'Peter', 'Philip',
+    'Richard', 'Robert', 'Ryan', 'Scott', 'Sean', 'Simon', 'Stephen',
+    'Thomas', 'Tyler', 'Victor', 'Vincent', 'Walter', 'William', 'Zach',
+]
+LAST_POOL = [
+    'Adams', 'Allen', 'Anderson', 'Baker', 'Barnes', 'Bell', 'Bennett',
+    'Brooks', 'Brown', 'Butler', 'Campbell', 'Carter', 'Clark', 'Collins',
+    'Cook', 'Cooper', 'Cox', 'Davis', 'Edwards', 'Evans', 'Fisher', 'Foster',
+    'Garcia', 'Gibson', 'Graham', 'Grant', 'Gray', 'Green', 'Hall', 'Harris',
+    'Hayes', 'Hill', 'Holmes', 'Howard', 'Hughes', 'Hunt', 'Jackson',
+    'Jenkins', 'Johnson', 'Kelly', 'Kennedy', 'King', 'Knight', 'Lane',
+    'Lee', 'Lewis', 'Long', 'Lopez', 'Martin', 'Mason', 'Matthews', 'Miller',
+    'Mills', 'Mitchell', 'Moore', 'Morgan', 'Morris', 'Murphy', 'Murray',
+    'Nelson', 'Newman', 'Nichols', 'Oliver', 'Olson', 'Parker', 'Patterson',
+    'Perry', 'Peters', 'Peterson', 'Phillips', 'Pierce', 'Porter', 'Powell',
+    'Price', 'Reed', 'Reynolds', 'Rice', 'Richards', 'Richardson', 'Riley',
+    'Roberts', 'Robinson', 'Rogers', 'Ross', 'Russell', 'Sanders', 'Scott',
+    'Shaw', 'Simmons', 'Simpson', 'Smith', 'Snyder', 'Spencer', 'Stanley',
+    'Stevens', 'Stewart', 'Stone', 'Sullivan', 'Taylor', 'Thomas', 'Thompson',
+    'Turner', 'Walker', 'Wallace', 'Walsh', 'Ward', 'Warren', 'Watson',
+    'Weaver', 'Webb', 'Wells', 'West', 'Wheeler', 'White', 'Williams',
+    'Willis', 'Wilson', 'Woods', 'Wright', 'Young',
+]
+
+CODE_WAIT = 100        # 跨洋发信慢，放宽到 100s
+RESEND_WAIT = 70
+FIRST, LAST = 'Kevin', 'Luo'     # main 里会随机覆盖
+
+# 直连模式下 muse 的表单结构未经实测，多写几个兜底 selector
+EMAIL_SELECTORS = [
+    'css:input[placeholder="Mobile number or email"]',
+    'css:input[aria-label="Mobile number or email"]',
+    'css:input[aria-label="Email address or mobile number"]',
+    'css:input[aria-label="Email address"]',
+    'css:input[aria-label="Email"]',
+    'css:input[name="email"]',
+    'css:input[id="email"]',
+    'css:input[type="email"]',
+    'css:input[autocomplete="username"]',
+    'css:input[type="text"]',
+]
+CODE_SELECTORS = [
+    'css:input[aria-label="6-digit security code"]',
+    'css:input[autocomplete="one-time-code"]',
+    'css:input[inputmode="numeric"]',
+    'css:input[placeholder="6-digit code"]',
+    'css:input[aria-label="Code"]',
+]
+
+# 直连入口候选：首页可能只是营销页，需要再往下跳
+ENTRY_URLS = [
+    'https://muse.ai/',
+    'https://www.muse.ai/',
+    'https://muse.ai/login',
+]
+
+T0 = time.time()
+_logfile = None
+
+
+def log(*a):
+    line = '[%6.1fs] %s' % (time.time() - T0, ' '.join(str(x) for x in a))
+    print(line, flush=True)
+    global _logfile
+    if _logfile is None:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        _logfile = open(os.path.join(LOG_DIR, 'muse.log'), 'a', encoding='utf-8')
+    _logfile.write(line + '\n')
+    _logfile.flush()
+
+
+_shot_no = [0]
+
+
+def shot(tab, name):
+    try:
+        os.makedirs(SHOT_DIR, exist_ok=True)
+        _shot_no[0] += 1
+        fp = os.path.join(SHOT_DIR, '%02d-%s.png' % (_shot_no[0], name))
+        tab.get_screenshot(path=fp)
+        log('    [截图]', fp)
+    except Exception as e:
+        log('    [截图失败]', name, type(e).__name__)
+
+
+# ============================ 邮箱 ============================
+def _dec(s):
+    if not s:
+        return ''
+    out = ''
+    for txt, enc in decode_header(s):
+        out += txt.decode(enc or 'utf-8', 'ignore') if isinstance(txt, bytes) else txt
+    return out
+
+
+def _body(msg):
+    if msg.is_multipart():
+        chunks = []
+        for part in msg.walk():
+            if part.get_content_type() in ('text/plain', 'text/html'):
+                try:
+                    chunks.append(part.get_payload(decode=True).decode(
+                        part.get_content_charset() or 'utf-8', 'ignore'))
+                except Exception:
+                    pass
+        return '\n'.join(chunks)
+    try:
+        return msg.get_payload(decode=True).decode(msg.get_content_charset() or 'utf-8', 'ignore')
+    except Exception:
+        return ''
+
+
+class Mail:
+    """163 收码：必须上报客户端 ID，否则 SELECT 报 Unsafe Login"""
+
+    def connect(self):
+        imaplib.Commands['ID'] = ('NONAUTH', 'AUTH', 'SELECTED')
+        m = imaplib.IMAP4_SSL(MAIL_HOST, 993)
+        m.login(MAIL_USER, MAIL_PASS)
+        args = ('name', 'muse-reg', 'version', '1.0.0', 'vendor', 'gh', 'contact', MAIL_USER)
+        m._simple_command('ID', '("' + '" "'.join(args) + '")')
+        return m
+
+    def base_seq(self):
+        m = self.connect()
+        try:
+            m.select('INBOX', readonly=True)
+            _, d = m.search(None, 'ALL')
+            return len(d[0].split())
+        finally:
+            try:
+                m.logout()
+            except Exception:
+                pass
+
+    def wait_code(self, addr, base, secs):
+        local = addr.split('@')[0].lower()
+        seen, code = set(), None
+        m = self.connect()
+        try:
+            t0 = time.time()
+            while time.time() - t0 < secs:
+                m.select('INBOX', readonly=True)
+                _, d = m.search(None, 'ALL')
+                seqs = d[0].split()
+                for s in seqs[base:]:
+                    k = s.decode()
+                    if k in seen:
+                        continue
+                    seen.add(k)
+                    try:
+                        _, md = m.fetch(s, '(RFC822)')
+                        msg = email.message_from_bytes(md[0][1])
+                        to = _dec(msg.get('To')).lower()
+                        if local not in to:
+                            continue
+                        plain = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', _body(msg)))
+                        codes = re.findall(r'\b(\d{6})\b', plain)
+                        log('  邮件到达 |', _dec(msg.get('Subject'))[:46], '|', codes[:1])
+                        if codes:
+                            return codes[-1]
+                    except Exception:
+                        continue
+                time.sleep(2)
+        finally:
+            try:
+                m.logout()
+            except Exception:
+                pass
+        return code
+
+
+# ============================ 拟人动作 ============================
+class Human:
+    def __init__(self, tab):
+        self.t = tab
+        self.pos = (random.randint(180, 700), random.randint(180, 520))
+
+    def _cubic(self, x0, y0, x1, y1, steps=14):
+        cx1 = x0 + (x1 - x0) * random.uniform(0.2, 0.4) + random.uniform(-60, 60)
+        cy1 = y0 + (y1 - y0) * random.uniform(0.2, 0.4) + random.uniform(-45, 45)
+        cx2 = x0 + (x1 - x0) * random.uniform(0.6, 0.8) + random.uniform(-60, 60)
+        cy2 = y0 + (y1 - y0) * random.uniform(0.6, 0.8) + random.uniform(-45, 45)
+        pts = []
+        for i in range(1, steps + 1):
+            s = i / steps
+            u = 1 - s
+            pts.append((round(u ** 3 * x0 + 3 * u * u * s * cx1 + 3 * u * s * s * cx2 + s ** 3 * x1),
+                        round(u ** 3 * y0 + 3 * u * u * s * cy1 + 3 * u * s * s * cy2 + s ** 3 * y1)))
+        return pts
+
+    def move(self, x, y, steps=14):
+        for px, py in self._cubic(self.pos[0], self.pos[1], x, y, steps):
+            self.t.run_cdp('Input.dispatchMouseEvent', type='mouseMoved', x=px, y=py, buttons=0)
+            time.sleep(random.uniform(0.012, 0.03))
+        self.pos = (x, y)
+
+    def click_xy(self, x, y):
+        self.move(x, y)
+        time.sleep(random.uniform(0.08, 0.22))
+        self.t.run_cdp('Input.dispatchMouseEvent', type='mousePressed', x=x, y=y,
+                       button='left', clickCount=1, buttons=1)
+        time.sleep(random.uniform(0.07, 0.16))
+        self.t.run_cdp('Input.dispatchMouseEvent', type='mouseReleased', x=x, y=y,
+                       button='left', clickCount=1, buttons=0)
+
+    def click_ele(self, ele):
+        try:
+            x, y = ele.rect.midpoint
+            self.click_xy(int(x), int(y))
+            return True
+        except Exception:
+            try:
+                ele.click()
+                return True
+            except Exception:
+                return False
+
+    def type(self, text, fast=False):
+        for ch in text:
+            self.t.run_cdp('Input.insertText', text=ch)
+            time.sleep(random.uniform(0.045, 0.10) if fast else random.uniform(0.06, 0.15))
+            if not fast and random.random() < 0.07:
+                time.sleep(random.uniform(0.18, 0.42))
+        time.sleep(random.uniform(0.4, 0.8))
+
+
+# ============================ 页面工具 ============================
+def muse_frame(tab):
+    """direct 模式主文档就是 muse；proxy 模式在 iframe 里"""
+    if ENTRY == 'direct':
+        return tab
+    try:
+        for f in tab.get_frames():
+            try:
+                if 'muse.ai' in (f.url or ''):
+                    return f
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return None
+
+
+def fbody(f):
+    try:
+        return (f.ele('tag:body').text or '').replace('\n', ' | ')
+    except Exception:
+        return ''
+
+
+def cont_state(f):
+    try:
+        return f.run_js("const b=[...document.querySelectorAll('button')]"
+                        ".find(e=>(e.innerText||'').trim()==='Continue');"
+                        "return b? (b.disabled?'disabled':'enabled') : 'none';")
+    except Exception:
+        return 'err'
+
+
+def dark_modal(f):
+    try:
+        return bool(f.run_js("return [...document.querySelectorAll('button')]"
+                             ".some(e=>(e.innerText||'').trim()==='OK')"))
+    except Exception:
+        return False
+
+
+def find_any(f, selectors, timeout=1.2):
+    """按候选 selector 逐个试，返回第一个命中的元素"""
+    for sel in selectors:
+        try:
+            e = f.ele(sel, timeout=timeout)
+            if e:
+                return e
+        except Exception:
+            continue
+    return None
+
+
+def find_input(tab, secs=50):
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        f = muse_frame(tab)
+        if f:
+            e = find_any(f, EMAIL_SELECTORS, 1.2)
+            if e:
+                return f, e
+        time.sleep(1.5)
+    return None, None
+
+
+def diag(tab, f, tag=''):
+    """把现场信息打全，方便看日志定位"""
+    try:
+        log('  [%s] URL=%s' % (tag, (tab.url or '')[:110]))
+    except Exception:
+        pass
+    try:
+        log('  [%s] TITLE=%s' % (tag, (tab.title or '')[:70]))
+    except Exception:
+        pass
+    if not f:
+        log('  [%s] 没有可用 frame' % tag)
+        return
+    try:
+        n = f.run_js("return document.querySelectorAll('input').length")
+        log('  [%s] input 数量=%s' % (tag, n))
+    except Exception:
+        pass
+    try:
+        btns = f.run_js("return [...document.querySelectorAll('button,a')]"
+                        ".map(e=>(e.innerText||'').trim()).filter(x=>x&&x.length<26).slice(0,12)")
+        log('  [%s] 按钮=%s' % (tag, btns))
+    except Exception:
+        pass
+    log('  [%s] BODY=%s' % (tag, fbody(f)[:260]))
+
+
+def hide_overlay(f):
+    try:
+        f.run_js("""[...document.querySelectorAll('button,div,a,span')].forEach(e=>{
+            const x=(e.innerText||'').trim();
+            if(x.startsWith('Learn more')) e.style.setProperty('display','none','important');
+        }); return 1;""")
+    except Exception:
+        pass
+
+
+def solve_captcha(tab, hm):
+    """proxy 模式下 shifter 的 cap-widget；direct 模式没有，直接返回"""
+    if ENTRY != 'proxy':
+        return True
+    for _ in range(3):
+        try:
+            r = tab.run_js("""const w=document.querySelector('cap-widget'); if(!w||!w.shadowRoot) return null;
+                const c=w.shadowRoot.querySelector('.checkbox'); if(!c) return null;
+                const b=c.getBoundingClientRect();
+                return JSON.stringify({x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height/2)});""")
+        except Exception:
+            r = None
+        if not r:
+            return bool(muse_frame(tab))
+        d = json.loads(r)
+        log('  验证码坐标', d)
+        hm.click_xy(d['x'], d['y'])
+        for _ in range(18):
+            time.sleep(1.5)
+            if muse_frame(tab):
+                log('  验证码通过')
+                return True
+    return bool(muse_frame(tab))
+
+
+def wait_ready(tab, secs=75):
+    """等 muse 页面可操作（直连时首页可能是营销页，需要点 Log in 再往下走）"""
+    t0 = time.time()
+    clicked = set()
+    texts = ('Log in', 'Login', 'Sign in', 'Log In', 'Get started',
+             'Continue with email', 'Sign up', 'Create new account', 'Continue')
+    while time.time() - t0 < secs:
+        f = muse_frame(tab)
+        if f:
+            if find_any(f, EMAIL_SELECTORS, 1.0):
+                return f
+            for txt in texts:
+                if txt in clicked:
+                    continue
+                try:
+                    r = f.run_js(
+                        "const a=[...document.querySelectorAll('button,a,[role=\"button\"]')]"
+                        ".find(e=>(e.innerText||'').trim()===%s);"
+                        "if(a){a.click(); return 1;} return 0;" % json.dumps(txt))
+                    if r == 1:
+                        log('  点击入口:', txt)
+                        clicked.add(txt)
+                        time.sleep(3)
+                        break
+                except Exception:
+                    pass
+        time.sleep(2)
+    return muse_frame(tab)
+
+
+def fill_email(tab, hm, addr, tries=4):
+    for i in range(tries):
+        f, inp = find_input(tab, 40)
+        if not inp:
+            log('  第%d次 未找到输入框' % (i + 1))
+            continue
+        try:
+            hm.click_ele(inp)
+            time.sleep(random.uniform(0.3, 0.6))
+            old = inp.run_js('return this.value') or ''
+            if old:
+                for _ in range(len(old) + 2):
+                    tab.run_cdp('Input.dispatchKeyEvent', type='rawKeyDown', key='Backspace',
+                                code='Backspace', windowsVirtualKeyCode=8, nativeVirtualKeyCode=8)
+                    tab.run_cdp('Input.dispatchKeyEvent', type='keyUp', key='Backspace',
+                                code='Backspace', windowsVirtualKeyCode=8, nativeVirtualKeyCode=8)
+                    time.sleep(0.04)
+                time.sleep(0.3)
+            hm.type(addr)
+            val = inp.run_js('return this.value')
+            st = cont_state(f)
+            log('  第%d次 值=%r Continue=%s' % (i + 1, val, st))
+            if val == addr and st == 'enabled':
+                return f, True
+        except Exception as e:
+            log('  第%d次 异常 %s' % (i + 1, type(e).__name__))
+        time.sleep(random.uniform(1.5, 2.5))
+    return None, False
+
+
+def fill_profile(f, hm):
+    def type_in(sel, txt):
+        try:
+            e = f.ele('css:' + sel, timeout=8)
+        except Exception:
+            return False
+        hm.click_ele(e)
+        time.sleep(random.uniform(0.25, 0.5))
+        hm.type(txt, fast=True)
+        return True
+
+    type_in('input[aria-label="First name"]', FIRST)
+    type_in('input[aria-label="Last name"]', LAST)
+
+    def pick(label, value):
+        lbl, val = json.dumps(label), json.dumps(value)
+        try:
+            f.run_js("const b=document.querySelector('button[aria-label='+%s+']');"
+                     "if(b&&b.getAttribute('aria-expanded')!=='true')b.click(); return 1;" % lbl)
+        except Exception:
+            return 'err'
+        time.sleep(random.uniform(0.7, 1.1))
+        try:
+            r = f.run_js("const op=[...document.querySelectorAll('[role=\"option\"]')]"
+                         ".find(e=>(e.innerText||'').trim()===%s); if(!op)return 'no'; op.click(); return 'ok';" % val)
+        except Exception:
+            r = 'err'
+        time.sleep(random.uniform(0.5, 0.9))
+        log('    %s -> %s' % (label, r))
+        return r
+
+    pick('Month', BIRTH[0])
+    pick('Day', BIRTH[1])
+    pick('Year', BIRTH[2])
+    try:
+        log('    资料:', f.run_js("""return [document.querySelector('input[aria-label="First name"]').value,
+            document.querySelector('input[aria-label="Last name"]').value,
+            document.querySelector('button[aria-label="Month"]').innerText.trim(),
+            document.querySelector('button[aria-label="Day"]').innerText.trim(),
+            document.querySelector('button[aria-label="Year"]').innerText.trim()]"""))
+    except Exception:
+        pass
+
+
+# ============================ 主流程 ============================
+def main():
+    if not TARGET_EMAIL:
+        log('缺少 TARGET_EMAIL，退出'); return 2
+    if not MAIL_USER or not MAIL_PASS:
+        log('缺少 MAIL_USER / MAIL_PASS（GitHub Secrets），退出'); return 2
+
+    global FIRST, LAST
+    FIRST, LAST = random.choice(FIRST_POOL), random.choice(LAST_POOL)
+
+    log('===== Muse 注册（Actions）=====')
+    log('邮箱:', TARGET_EMAIL, '| 入口:', ENTRY, '| 节点:', COUNTRY if ENTRY == 'proxy' else '-')
+    log('本次姓名:', FIRST, LAST, '| 生日:', BIRTH[0], BIRTH[1], BIRTH[2])
+
+    try:
+        from DrissionPage import ChromiumOptions, ChromiumPage
+    except Exception as e:
+        log('DrissionPage 未安装:', e); return 4
+
+    co = ChromiumOptions().auto_port()
+    co.headless(True)
+    for a in ('--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu',
+              '--window-size=1280,900', '--lang=en-US',
+              '--disable-blink-features=AutomationControlled',
+              '--disable-features=Translate'):
+        co.set_argument(a)
+    for pth in (r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+                r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+                r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'):
+        if os.path.exists(pth):
+            try:
+                co.set_browser_path(pth)
+                log('浏览器路径:', pth)
+            except Exception:
+                pass
+            break
+    try:
+        p = ChromiumPage(co)
+    except Exception as e:
+        log('浏览器启动失败:', type(e).__name__, e); return 4
+
+    if ENTRY == 'proxy':
+        url = PROXY.format(c=COUNTRY)
+        log('打开代理页:', url[:90])
+        tab = p.new_tab(url)
+        time.sleep(random.uniform(9, 11))
+        shot(tab, 'open')
+        hm = Human(tab)
+        for _ in range(random.randint(1, 3)):
+            hm.move(random.randint(150, 800), random.randint(150, 600), steps=8)
+            time.sleep(random.uniform(0.2, 0.5))
+        solve_captcha(tab, hm)
+        f = wait_ready(tab, 70)
+    else:
+        tab, f = None, None
+        for i, url in enumerate(ENTRY_URLS, 1):
+            if tab is None:
+                tab = p.new_tab(url)
+            else:
+                try:
+                    tab.get(url)
+                except Exception:
+                    tab = p.new_tab(url)
+            log('打开直连入口%d: %s' % (i, url))
+            time.sleep(random.uniform(9, 12))
+            shot(tab, 'open-%d' % i)
+            hm = Human(tab)
+            for _ in range(random.randint(1, 2)):
+                hm.move(random.randint(150, 800), random.randint(150, 600), steps=8)
+                time.sleep(random.uniform(0.2, 0.5))
+            f = wait_ready(tab, 45)
+            if f and find_any(f, EMAIL_SELECTORS, 1.0):
+                log('  入口%d 命中输入框' % i)
+                break
+            log('  入口%d 没有输入框，诊断如下' % i)
+            diag(tab, f, 'entry%d' % i)
+            f = None
+        hm = Human(tab)
+    if not f:
+        log('RESULT: NO_PAGE 页面没准备好')
+        diag(tab, muse_frame(tab), 'fail')
+        shot(tab, 'no-page')
+        return 4
+    hide_overlay(f)
+    log('  页面:', fbody(f)[:60])
+    shot(tab, 'landing')
+
+    f, ok = fill_email(tab, hm, TARGET_EMAIL)
+    if not ok:
+        log('RESULT: NO_CONT Continue 未激活')
+        shot(tab, 'cont-disabled')
+        return 3
+    shot(tab, 'email-filled')
+
+    mail = Mail()
+    try:
+        base = mail.base_seq()
+        log('  邮件基线 %d' % base)
+    except Exception as e:
+        log('  收码邮箱登录失败:', type(e).__name__, e); return 2
+
+    try:
+        btn = f.ele('xpath://button[normalize-space()="Continue"]', timeout=5)
+        hm.click_ele(btn)
+        log('  Continue 已点击', time.strftime('%H:%M:%S'))
+    except Exception as e:
+        log('  点 Continue 失败:', e); return 3
+
+    ci = None
+    for _ in range(16):
+        time.sleep(2)
+        f = muse_frame(tab) or f
+        try:
+            ci = find_any(f, CODE_SELECTORS, 0.5)
+        except Exception:
+            ci = None
+        if ci:
+            log('  验证码页就绪'); break
+    if not ci:
+        log('RESULT: BOUNCE 没进验证码页')
+        shot(tab, 'bounced')
+        return 1
+    shot(tab, 'code-page')
+
+    code = mail.wait_code(TARGET_EMAIL, base, CODE_WAIT)
+    if not code:
+        log('  %ds 没收到，点 Resend' % CODE_WAIT)
+        try:
+            f.run_js("const a=[...document.querySelectorAll('button,a,div,span')]"
+                     ".find(e=>(e.innerText||'').trim()==='Resend code'); if(a)a.click(); return 1;")
+        except Exception:
+            pass
+        code = mail.wait_code(TARGET_EMAIL, base, RESEND_WAIT)
+    if not code:
+        log('RESULT: NO_CODE 收不到验证码')
+        shot(tab, 'no-code')
+        return 2
+    log('  验证码', code)
+
+    try:
+        hm.click_ele(ci)
+    except Exception:
+        f = muse_frame(tab) or f
+        ci = find_any(f, CODE_SELECTORS, 6)
+        hm.click_ele(ci)
+    hm.type(code, fast=True)
+    time.sleep(1.2)
+    try:
+        log('  码值', repr(ci.run_js('return this.value')))
+    except Exception:
+        pass
+
+    for _ in range(16):
+        time.sleep(1.2)
+        if 'Enter your code' not in fbody(f):
+            break
+    log('  下一步:', fbody(f)[:90])
+    shot(tab, 'after-code')
+
+    if 'Finish creating' in fbody(f):
+        fill_profile(f, hm)
+        shot(tab, 'profile-filled')
+        try:
+            hm.click_ele(f.ele('xpath://button[normalize-space()="Confirm"]', timeout=6))
+            log('  已确认提交')
+        except Exception as e:
+            log('  Confirm 点击失败', e)
+        for _ in range(12):
+            time.sleep(2)
+            if dark_modal(f):
+                log('  >>> 深色弹窗'); break
+            if 'Finish creating' not in fbody(f):
+                break
+        log('  提交后:', fbody(f)[:110])
+        shot(tab, 'after-confirm')
+
+    if dark_modal(f):
+        log('RESULT: REJECT 深色弹窗（被拒）')
+        return 1
+    f2 = muse_frame(tab) or f
+    b2 = fbody(f2)
+    if "can't create" in b2 or 'can’t create' in b2:
+        log('RESULT: REJECT cannot create')
+        return 1
+
+    if 'Continue with your Meta' in b2:
+        try:
+            hm.click_ele(f2.ele('xpath://button[normalize-space()="Continue"]', timeout=5))
+            log('  再点 Continue')
+            time.sleep(9)
+        except Exception:
+            pass
+        f2 = muse_frame(tab) or f2
+        b2 = fbody(f2)
+
+    if 'Sorry, something went wrong' in b2:
+        log('  OIDC 报错页（成功态）')
+        shot(tab, 'oidc-error')
+        try:
+            tab.back()
+            time.sleep(9)
+        except Exception:
+            pass
+        shot(tab, 'after-back')
+        for _ in range(10):
+            time.sleep(3)
+            b = fbody(muse_frame(tab) or f2)
+            if 'Chats' in b or 'Message' in b or 'Get started' in b:
+                log('RESULT: OK 已进入应用')
+                shot(tab, 'app')
+                return 0
+        try:
+            f3 = muse_frame(tab)
+            if 'Get started' in fbody(f3):
+                hm.click_ele(f3.ele('xpath://button[normalize-space()="Continue"]', timeout=5))
+                time.sleep(8)
+                shot(tab, 'app')
+        except Exception:
+            pass
+        b = fbody(muse_frame(tab) or f2)
+        if 'Chats' in b or 'Message' in b:
+            log('RESULT: OK 已进入应用')
+            return 0
+        log('RESULT: PARTIAL OIDC 成功但未确认进应用')
+        return 1
+
+    log('RESULT: UNKNOWN 末态:', b2[:120])
+    shot(tab, 'final')
+    return 4
+
+
+if __name__ == '__main__':
+    try:
+        rc = main()
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        log('EXCEPTION', type(e).__name__, e)
+        rc = 4
+    log('EXIT', rc)
+    sys.exit(0)   # 始终 0，避免 Actions 因非零退出码跳过提交步骤
