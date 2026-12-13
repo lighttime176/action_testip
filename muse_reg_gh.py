@@ -1258,6 +1258,25 @@ def main():
         f2 = muse_frame(tab) or f2
         b = fbody(f2)
         log('  引导页后:', b[:100])
+
+        # Muse 首次会做后台初始化（Setting up Muse / Preparing…），可能要几分钟，
+        # 这时不能关浏览器，等它进到主界面再填邀请码
+        if 'Setting up' in b or 'Preparing' in b:
+            log('  Muse 正在初始化，最多等 10 分钟（期间不关浏览器）')
+            t_setup, tick = time.time(), 0
+            while time.time() - t_setup < 600:
+                time.sleep(10)
+                f2 = muse_frame(tab) or f2
+                b = fbody(f2)
+                tick += 1
+                if 'Chats' in b or 'Hey ' in b or 'Message' in b:
+                    log('  初始化完成（%.0fs）' % (time.time() - t_setup))
+                    break
+                if tick % 6 == 0:
+                    log('    仍在初始化: %s' % b[:80])
+            shot(tab, 'after-setup')
+            b = fbody(muse_frame(tab) or f2)
+
         if 'Chats' in b or 'Hey ' in b or 'Message' in b:
             shot(tab, 'app')
             post_login(tab, hm)
