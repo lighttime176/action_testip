@@ -170,13 +170,22 @@ def _body(msg):
 class Mail:
     """163 收码：必须上报客户端 ID，否则 SELECT 报 Unsafe Login"""
 
-    def connect(self):
-        imaplib.Commands['ID'] = ('NONAUTH', 'AUTH', 'SELECTED')
-        m = imaplib.IMAP4_SSL(MAIL_HOST, 993)
-        m.login(MAIL_USER, MAIL_PASS)
-        args = ('name', 'muse-reg', 'version', '1.0.0', 'vendor', 'gh', 'contact', MAIL_USER)
-        m._simple_command('ID', '("' + '" "'.join(args) + '")')
-        return m
+    def connect(self, tries=3):
+        """163 会因频率过高直接断连，这里带重试"""
+        last = None
+        for i in range(tries):
+            try:
+                imaplib.Commands['ID'] = ('NONAUTH', 'AUTH', 'SELECTED')
+                m = imaplib.IMAP4_SSL(MAIL_HOST, 993)
+                m.login(MAIL_USER, MAIL_PASS)
+                args = ('name', 'muse-reg', 'version', '1.0.0', 'vendor', 'gh', 'contact', MAIL_USER)
+                m._simple_command('ID', '("' + '" "'.join(args) + '")')
+                return m
+            except Exception as e:
+                last = e
+                log('  IMAP 连接失败(第%d次): %s' % (i + 1, type(e).__name__))
+                time.sleep(3 + i * 2)
+        raise last
 
     def base_seq(self):
         m = self.connect()
@@ -191,37 +200,62 @@ class Mail:
                 pass
 
     def wait_code(self, addr, base, secs):
+        """轮询新邮件；断连自动重连，已处理的序号不会重复读"""
         local = addr.split('@')[0].lower()
         seen, code = set(), None
-        m = self.connect()
+        m, reconnects = None, 0
+        t0, next_poll = time.time(), 0
         try:
-            t0 = time.time()
             while time.time() - t0 < secs:
-                m.select('INBOX', readonly=True)
-                _, d = m.search(None, 'ALL')
-                seqs = d[0].split()
-                for s in seqs[base:]:
-                    k = s.decode()
-                    if k in seen:
-                        continue
-                    seen.add(k)
+                if m is None:
                     try:
-                        _, md = m.fetch(s, '(RFC822)')
-                        msg = email.message_from_bytes(md[0][1])
-                        to = _dec(msg.get('To')).lower()
-                        if local not in to:
-                            continue
-                        plain = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', _body(msg)))
-                        codes = re.findall(r'\b(\d{6})\b', plain)
-                        log('  邮件到达 |', _dec(msg.get('Subject'))[:46], '|', codes[:1])
-                        if codes:
-                            return codes[-1]
+                        m = self.connect(2)
+                        m.select('INBOX', readonly=True)
                     except Exception:
+                        m = None
+                        time.sleep(4)
                         continue
-                time.sleep(2)
+                if time.time() < next_poll:
+                    time.sleep(1)
+                    continue
+                next_poll = time.time() + 5
+                try:
+                    _, d = m.search(None, 'ALL')
+                    seqs = d[0].split()
+                    for s in seqs[base:]:
+                        k = s.decode()
+                        if k in seen:
+                            continue
+                        seen.add(k)
+                        try:
+                            _, md = m.fetch(s, '(RFC822)')
+                            msg = email.message_from_bytes(md[0][1])
+                            to = _dec(msg.get('To')).lower()
+                            if local not in to:
+                                continue
+                            plain = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', _body(msg)))
+                            codes = re.findall(r'\b(\d{6})\b', plain)
+                            log('  邮件到达 |', _dec(msg.get('Subject'))[:46], '|', codes[:1])
+                            if codes:
+                                return codes[-1]
+                        except Exception:
+                            continue
+                except Exception as e:
+                    reconnects += 1
+                    log('  IMAP 中断(%s)，第%d次重连' % (type(e).__name__, reconnects))
+                    try:
+                        m.logout()
+                    except Exception:
+                        pass
+                    m = None
+                    if reconnects > 8:
+                        log('  重连次数过多，放弃')
+                        break
+                    time.sleep(3)
         finally:
             try:
-                m.logout()
+                if m:
+                    m.logout()
             except Exception:
                 pass
         return code
