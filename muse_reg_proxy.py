@@ -911,25 +911,28 @@ def open_side_menu(tab, hm):
 
 
 def enter_invite(tab, hm):
-    """左下角横杠 → Settings → 邀请码 → 填入 → Confirm"""
+    """左下角按钮 → Settings → 邀请码 → 填入 → Confirm"""
     log('  --- 填邀请码 %s ---' % INVITE_CODE)
     if not open_side_menu(tab, hm):
         log('  没找到左下角菜单按钮')
         return False
-    time.sleep(random.uniform(1.2, 2.0))
+    time.sleep(random.uniform(1.8, 2.6))
     shot(tab, 'side-menu')
     dump_ui(muse_frame(tab), 'side-menu')
 
-    if not _hit(tab, hm, 'settings|preferences|设置'):
-        log('  菜单里没有 Settings')
-        return False
-    time.sleep(random.uniform(2.2, 3.2))
-    shot(tab, 'settings')
-    dump_ui(muse_frame(tab), 'settings')
-
-    # 设置面板右侧的「Redeem invite code」；限定纵向范围，避免点到右上角的 Invite 好友按钮
-    hit = _hit(tab, hm, 'redeem.{0,14}invite|invite code|邀请码|invitation code',
-               y0=0.08, y1=0.78)
+    # 新版 UI 左下角本身就是 Settings 按钮，点一下设置面板就已经开了；
+    # 旧版是 ≡ 弹出小菜单再选 Settings。所以先直接找邀请码入口，
+    # 找不到才补点一次 Settings（避免把刚打开的面板又点关）。
+    pat_invite = 'redeem.{0,14}invite|invite code|邀请码|invitation code'
+    hit = _hit(tab, hm, pat_invite, y0=0.08, y1=0.78)
+    if not hit:
+        if not _hit(tab, hm, 'settings|preferences|设置'):
+            log('  菜单里没有 Settings')
+            return False
+        time.sleep(random.uniform(2.6, 3.6))
+        shot(tab, 'settings')
+        dump_ui(muse_frame(tab), 'settings')
+        hit = _hit(tab, hm, pat_invite, y0=0.08, y1=0.78)
     if not hit:
         hit = _hit(tab, hm, 'invite|referral|promo', y0=0.08, y1=0.78)
     if not hit:
@@ -1075,6 +1078,17 @@ def post_login(tab, hm):
     if not f:
         log('  登录后拿不到 frame，跳过收尾')
         return
+
+    # Muse 首次进来会 Warming up，这期间点设置/输入框都会被忽略，必须等它可用
+    t0 = time.time()
+    while time.time() - t0 < 300:
+        b = fbody(muse_frame(tab) or f)
+        if 'Warming up' not in b:
+            log('  Muse 就绪（%.0fs）' % (time.time() - t0))
+            break
+        if int(time.time() - t0) % 30 < 3:
+            log('  仍在 Warming up（%.0fs）' % (time.time() - t0))
+        time.sleep(5)
     shot(tab, 'app-loaded')
     dump_ui(f, 'app-loaded')
     try:
