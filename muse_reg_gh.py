@@ -939,6 +939,61 @@ def chat_with_muse(tab, hm):
     log('  对话完成，共发送 %d 条' % sent)
 
 
+def recover_app(tab, hm):
+    """应用主区可能停在 'Something went wrong / Try again'（后端 workspace 还没起来）。
+    这时点左下角 Settings 只会弹出精简版（General / Help / Log out，没有邀请码入口），
+    所以必须先点 Try again 把应用恢复出来。"""
+    for i in range(1, 6):
+        f = muse_frame(tab)
+        if not f:
+            time.sleep(5)
+            continue
+        try:
+            b = fbody(f)
+        except Exception:
+            b = ''
+        if 'Something went wrong' not in b and 'Try again' not in b:
+            if i > 1:
+                log('  应用已恢复（重试 %d 次后）' % (i - 1))
+            return True
+        log('  应用报错页，点 Try again（第%d次）' % i)
+        shot(tab, 'app-error-%d' % i)
+        try:
+            ok = f.run_js("""
+            const cs = [];
+            document.querySelectorAll('button,[role="button"]').forEach(function(e){
+              const t = (e.innerText || '').trim();
+              if (!/^try again$/i.test(t)) return;
+              const b = e.getBoundingClientRect();
+              if (b.width < 40 || b.height < 18) return;
+              if (b.top < 0 || b.top > innerHeight) return;
+              cs.push({x: Math.round(b.x + b.width/2), y: Math.round(b.y + b.height/2),
+                       a: Math.round(b.width*b.height)});
+            });
+            if (!cs.length) return 'none';
+            cs.sort(function(p, q){ return q.a - p.a; });
+            return JSON.stringify(cs[0]);
+            """)
+        except Exception:
+            ok = 'none'
+        log('    Try again 按钮: %s' % ok)
+        if not ok or ok == 'none':
+            return False
+        try:
+            p = json.loads(ok)
+        except Exception:
+            return False
+        hm.click_xy(p['x'], p['y'])
+        time.sleep(random.uniform(12, 16))
+        shot(tab, 'app-retry-%d' % i)
+    f = muse_frame(tab)
+    try:
+        b = fbody(f) if f else ''
+    except Exception:
+        b = ''
+    return 'Something went wrong' not in b
+
+
 def post_login(tab, hm):
     """进应用后的收尾：填邀请码 + 聊几句"""
     log('  ===== 登录后处理：邀请码 / 英语对话 =====')
@@ -949,6 +1004,10 @@ def post_login(tab, hm):
         return
     shot(tab, 'app-loaded')
     dump_ui(f, 'app-loaded')
+    try:
+        recover_app(tab, hm)
+    except Exception as e:
+        log('  恢复应用异常 %s %s' % (type(e).__name__, e))
     try:
         enter_invite(tab, hm)
     except Exception as e:
