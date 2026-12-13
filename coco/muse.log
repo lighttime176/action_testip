@@ -23,3 +23,42 @@
 [  50.2s] RESULT: UNKNOWN 末态: What’s your birthday? | This information won’t be public. Why do I need to provide my birthday? | Birthday | MonthDecemb
 [  50.2s]     [截图] shots\06-final.png
 [  50.2s] EXIT 4
+[   0.0s] ===== Muse 注册（Actions）=====
+[   0.0s] 邮箱: g1mcvzaa3@outlook.com | 入口: direct | 节点: -
+[   0.0s] 本次姓名: Jeremy Roberts | 生日: June 13 2000
+[   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
+[  11.8s] 打开直连入口1: https://muse.ai/
+[  22.7s]     [截图] shots\01-open-1.png
+[  23.2s]   入口1 命中输入框
+[  23.2s]   页面: Log in | Muse, AI that gets it done for you | Muse, AI thatg
+[  23.3s]     [截图] shots\02-landing.png
+[  27.4s]   第1次 值='g1mcvzaa3@outlook.com' Continue=enabled
+[  27.4s]     [截图] shots\03-email-filled.png
+[  30.3s]   邮件基线 270
+[  31.0s]   Continue 已点击 05:16:37
+[  33.0s]   验证码页就绪
+[  33.0s]     [截图] shots\04-code-page.png
+[  87.7s]   邮件到达 | Confirm your email for your new Meta account | ['898794']
+[  87.9s]   验证码 898794
+[  91.1s]   码值 '898794'
+[  92.4s]   下一步: Finish creating your account | This information won’t be public. Why do I need to provide 
+[  92.4s]     [截图] shots\05-after-code.png
+[  92.4s]   生日页
+[  94.1s]     Month 展开 option 数=12
+[  94.8s]     Month -> ok
+[  96.6s]     Day 展开 option 数=30
+[  97.1s]     Day -> ok
+[  98.8s]     Year 展开 option 数=150
+[  99.4s]     Year -> ok
+[  99.4s]     生日回读: ['June', '13', '2000']
+[  99.5s]     [截图] shots\06-birthday-filled.png
+[ 100.1s]   已点 Confirm（生日）
+[ 128.5s]   姓名页
+[ 132.9s]     姓名回读: ['Jeremy', 'Roberts']
+[ 133.0s]     [截图] shots\07-name-filled.png
+[ 133.6s]   已点 Confirm（姓名）
+[ 140.8s]   提交后: Join the waitlist for Muse | Muse isn’t available in your country or region yet. We’ll let you know when it’s 
+[ 140.8s]     [截图] shots\08-after-confirm.png
+[ 140.8s] RESULT: UNKNOWN 末态: Join the waitlist for Muse | Muse isn’t available in your country or region yet. We’ll let you know when it’s available 
+[ 140.9s]     [截图] shots\09-final.png
+[ 140.9s] EXIT 4
