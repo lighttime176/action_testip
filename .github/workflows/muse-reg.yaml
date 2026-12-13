@@ -1,0 +1,57 @@
+name: muse-reg
+
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: '要注册的邮箱（例：abc123@outlook.com）'
+        required: true
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      TZ: Asia/Shanghai
+      TARGET_EMAIL: ${{ inputs.email }}
+      MAIL_USER: ${{ secrets.MAIL_USER }}
+      MAIL_PASS: ${{ secrets.MAIL_PASS }}
+      ENTRY: direct        # direct=直连 muse.ai；proxy=走 shifter 代理
+      COUNTRY: hk
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - run: pip install -r requirements.txt
+
+      - name: Show env
+        run: |
+          echo "EMAIL=$env:TARGET_EMAIL"
+          echo "ENTRY=$env:ENTRY"
+          echo "MAIL_USER_SET=$([bool]$env:MAIL_USER)"
+
+      - name: Run muse register
+        run: python muse_reg_gh.py
+
+      - name: commit logs and shots
+        if: always()
+        run: |
+            git config --local user.email "action@github.com"
+            git config --local user.name "GitHub Action"
+            git add -A
+            git diff-index --quiet HEAD || (git commit -a -m "muse result" --allow-empty)
+
+      - name: push changes
+        if: always()
+        uses: ad-m/github-push-action@v0.8.0
+        with:
+            github_token: ${{ secrets.TOKEN }}
+            branch: main
