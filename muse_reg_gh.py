@@ -657,18 +657,21 @@ def dump_ui(f, tag, limit=40):
     return rows
 
 
-def _hit(tab, hm, pattern, tags='button,[role="button"],a,li,div,span,p,label'):
-    """按文字/aria-label 匹配元素，取最内层那个，真实鼠标点它中心"""
+def _hit(tab, hm, pattern, tags='button,[role="button"],a,li,div,span,p,label', y0=0.0, y1=1.0):
+    """按文字/aria-label 匹配元素，取最内层那个，真实鼠标点它中心
+    y0/y1 是纵向范围（按视口高度比例），用来排除设置面板之外的同名按钮"""
     f = muse_frame(tab)
     if not f:
         return None
     js = """
     const re = new RegExp(%s, 'i');
+    const vh = innerHeight;
     const cands = [];
     document.querySelectorAll(%s).forEach(function(e){
       const b = e.getBoundingClientRect();
       if (b.width < 8 || b.height < 8) return;
       if (b.top < 0 || b.left < 0 || b.top > innerHeight || b.left > innerWidth) return;
+      if (b.top < vh * %s || b.top > vh * %s) return;
       const t = (e.innerText || '').trim().replace(/\\s+/g, ' ');
       const l = ((e.getAttribute('aria-label')||'') + ' ' + (e.getAttribute('title')||'')).trim();
       if (!(re.test(t) || re.test(l))) return;
@@ -679,7 +682,7 @@ def _hit(tab, hm, pattern, tags='button,[role="button"],a,li,div,span,p,label'):
     if (!cands.length) return 'none';
     cands.sort(function(p, q){ return p.a - q.a; });
     return JSON.stringify(cands[0]);
-    """ % (json.dumps(pattern), json.dumps(tags))
+    """ % (json.dumps(pattern), json.dumps(tags), y0, y1)
     try:
         r = f.run_js(js)
     except Exception as e:
@@ -785,31 +788,40 @@ def enter_invite(tab, hm):
     if not _hit(tab, hm, 'settings|preferences|设置'):
         log('  菜单里没有 Settings')
         return False
-    time.sleep(random.uniform(2.0, 3.2))
+    time.sleep(random.uniform(2.2, 3.2))
     shot(tab, 'settings')
     dump_ui(muse_frame(tab), 'settings')
 
-    if not _hit(tab, hm, 'invite|invitation|referral|promo|邀请'):
+    # 设置面板右侧的「Redeem invite code」；限定纵向范围，避免点到右上角的 Invite 好友按钮
+    hit = _hit(tab, hm, 'redeem.{0,14}invite|invite code|邀请码|invitation code',
+               y0=0.08, y1=0.78)
+    if not hit:
+        hit = _hit(tab, hm, 'invite|referral|promo', y0=0.08, y1=0.78)
+    if not hit:
         log('  设置里没有邀请码入口')
         return False
     time.sleep(random.uniform(1.5, 2.5))
     shot(tab, 'invite-panel')
+    dump_ui(muse_frame(tab), 'invite-panel')
 
     f = muse_frame(tab)
     inp = None
     try:
         r = f.run_js("""
-        const cands=[];
-        document.querySelectorAll('input[type="text"],input:not([type]),textarea').forEach(function(e){
-          const b=e.getBoundingClientRect();
-          if(b.width<60||b.height<16) return;
-          if(b.top<0||b.left<0||b.top>innerHeight||b.left>innerWidth) return;
-          cands.push({x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height/2),
-                      a:Math.round(b.width*b.height),
-                      ph:(e.getAttribute('placeholder')||'').slice(0,26)});
+        const vh = innerHeight;
+        const cands = [];
+        document.querySelectorAll('input[type="text"],input:not([type]),textarea,[contenteditable="true"]').forEach(function(e){
+          const b = e.getBoundingClientRect();
+          if (b.width < 60 || b.height < 16) return;
+          if (b.top < 0 || b.left < 0 || b.top > innerHeight || b.left > innerWidth) return;
+          if (b.top < vh * 0.08) return;
+          const ph = ((e.getAttribute('placeholder')||'') + ' ' + (e.getAttribute('aria-label')||'')).toLowerCase();
+          if (ph.indexOf('message') >= 0) return;   // 排除底部聊天输入框
+          cands.push({x: Math.round(b.x+b.width/2), y: Math.round(b.y+b.height/2),
+                      a: Math.round(b.width*b.height), ph: ph.trim().slice(0,26)});
         });
-        if(!cands.length) return 'none';
-        cands.sort(function(p,q){return q.a-p.a;});
+        if (!cands.length) return 'none';
+        cands.sort(function(p, q){ return q.a - p.a; });
         return JSON.stringify(cands[0]);
         """)
         log('    邀请码输入框:', r)
@@ -820,7 +832,6 @@ def enter_invite(tab, hm):
 
     if not inp:
         log('  没找到邀请码输入框')
-        dump_ui(f, 'invite-nofield')
         return False
 
     hm.click_xy(inp['x'], inp['y'])
@@ -832,9 +843,12 @@ def enter_invite(tab, hm):
     except Exception:
         pass
     time.sleep(random.uniform(0.4, 0.8))
+    shot(tab, 'invite-filled')
 
-    if not _hit(tab, hm, 'confirm|apply|submit|save|redeem|确认|激活'):
-        log('  没有确认按钮，试回车')
+    # 确认按钮：只认真正的按钮元素，且文字整词匹配，避免点到弹窗标题
+    if not _hit(tab, hm, '^(confirm|redeem( code)?|apply|submit|save|done|确认|激活)$',
+                tags='button,[role="button"]', y0=0.06, y1=0.92):
+        log('  没有确认按钮，改按回车')
         press_enter(tab)
     time.sleep(random.uniform(2.5, 4.0))
     shot(tab, 'invite-done')
@@ -891,6 +905,7 @@ def chat_with_muse(tab, hm):
             break
         hm.click_xy(box['x'], box['y'])
         time.sleep(random.uniform(0.4, 0.8))
+        clear_field(tab)          # 先清掉可能有残留的内容
         before = fbody(f)
         hm.type(line, fast=False)
         time.sleep(random.uniform(0.5, 1.0))
@@ -898,11 +913,18 @@ def chat_with_muse(tab, hm):
         press_enter(tab)
         sent += 1
         log('  第%d轮 已发送: %s' % (i, line))
-        for _ in range(10):
-            time.sleep(3)
+        # 等它真正回完：Stop 按钮消失 且 文本明显变长
+        for _ in range(12):
+            time.sleep(5)
             f = muse_frame(tab) or f
+            busy = False
+            try:
+                busy = bool(f.run_js("return [...document.querySelectorAll('button')]"
+                                     ".some(function(e){return (e.getAttribute('aria-label')||'').trim()==='Stop';})"))
+            except Exception:
+                busy = False
             b = fbody(f)
-            if len(b) > len(before) + 20 and 'Message' in b:
+            if not busy and len(b) > len(before) + 40:
                 break
         shot(tab, 'chat-%d-reply' % i)
         log('  第%d轮 页面尾部: %s' % (i, fbody(f)[-110:]))
