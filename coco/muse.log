@@ -1,0 +1,2 @@
+[   0.0s] EXCEPTION UnicodeEncodeError 'charmap' codec can't encode characters in position 21-23: character maps to <undefined>
+[   0.0s] EXIT 4
