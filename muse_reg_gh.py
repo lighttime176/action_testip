@@ -772,6 +772,13 @@ def main():
         log('RESULT: REJECT cannot create')
         return 1
 
+    # 地区限制页：账号已创建成功，只是 Muse 在当前出口地区未开放
+    if ('waitlist' in b2.lower()
+            or 'not available in your country' in b2.lower()):
+        log('RESULT: OK_CREATED 账号已创建；Muse 在当前出口地区未开放（waitlist）')
+        shot(tab, 'waitlist')
+        return 0
+
     if 'Continue with your Meta' in b2:
         try:
             hm.click_ele(f2.ele('xpath://button[normalize-space()="Continue"]', timeout=5))
