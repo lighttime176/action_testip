@@ -134,3 +134,33 @@
 [ 105.3s] RESULT: OK_APP 已在 Muse（引导页/加载中）: Get started with Muse | Your personal AI agent | Hand off tasks, from sorting your inbox t
 [ 105.4s]     [截图] shots\08-muse-partial.png
 [ 105.4s] EXIT 0
+[   0.0s] ===== Muse 注册（Actions）=====
+[   0.0s] 邮箱: g1mcvzaa3@outlook.com | 入口: direct | 节点: -
+[   0.0s] 本次姓名: Justin Rice | 生日: June 13 2000
+[   0.8s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
+[  13.6s] 打开直连入口1: https://muse.ai/
+[  24.8s]     [截图] shots\01-open-1.png
+[  25.4s]   入口1 命中输入框
+[  25.4s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
+[  25.5s]     [截图] shots\02-landing.png
+[  29.8s]   第1次 值='g1mcvzaa3@outlook.com' Continue=enabled
+[  29.9s]     [截图] shots\03-email-filled.png
+[  32.4s]   邮件基线 274
+[  33.1s]   Continue 已点击 05:28:58
+[  35.1s]   验证码页就绪
+[  35.1s]     [截图] shots\04-code-page.png
+[  44.0s]   邮件到达 | Use code 167079 to log in | ['167079']
+[  44.7s]   验证码 167079
+[  47.3s]   码值 '167079'
+[  48.6s]   下一步: Continue with your Meta Account | We found a Meta Account associated with your info. You c
+[  48.6s]     [截图] shots\05-after-code.png
+[  49.5s]   提交后: Continue with your Meta Account | We found a Meta Account associated with your info. You can use Muse with you
+[  49.5s]     [截图] shots\06-after-confirm.png
+[  50.3s]   再点 Continue
+[  59.3s]   已进入 Muse 引导页
+[  59.3s]     [截图] shots\07-muse-getstarted.png
+[  59.3s]   引导页 Continue(第1次): 632,627
+[  63.1s]   引导页后: Show in library | ChatsOpen chat and side chats | Message
+[  63.1s] RESULT: OK 已进入 Muse 应用
+[  63.1s]     [截图] shots\08-app.png
+[  63.1s] EXIT 0
