@@ -918,38 +918,54 @@ def click_settings_item(tab, hm):
     f = muse_frame(tab)
     if not f:
         return False
-    for attempt in range(3):
-        try:
-            r = f.run_js("""
-            const vh = innerHeight;
-            const cs = [];
-            document.querySelectorAll('button,[role="button"],a,li,div,span').forEach(function(e){
-              const t = (e.innerText || '').trim();
-              if (t !== 'Settings' && t !== 'Preferences') return;
-              const b = e.getBoundingClientRect();
-              if (b.width < 20 || b.height < 12 || b.width > 320 || b.height > 74) return;
-              if (b.top < vh * 0.35) return;
-              cs.push({x: Math.round(b.x + b.width/2), y: Math.round(b.y + b.height/2),
-                       top: Math.round(b.top), h: Math.round(b.height)});
-            });
-            if (!cs.length) return 'none';
-            cs.sort(function(p, q){ return q.top - p.top; });
-            return JSON.stringify(cs[0]);
-            """)
-        except Exception:
-            r = 'none'
-        log('    Settings 菜单项(第%d次): %s' % (attempt + 1, r))
-        if r and r != 'none':
-            try:
-                p = json.loads(r)
-            except Exception:
-                return False
-            hm.click_xy(p['x'], p['y'])
-            time.sleep(random.uniform(2.6, 3.6))
-            if _hit(tab, hm, 'redeem.{0,14}invite|invite code', y0=0.02, y1=0.95, dry=True):
-                log('    设置面板已打开（命中 Redeem invite code）')
-                return True
+    try:
+        r = f.run_js("""
+        const vh = innerHeight;
+        const cs = [];
+        document.querySelectorAll('button,[role="button"],a,li,div,span').forEach(function(e){
+          const t = (e.innerText || '').trim();
+          if (t !== 'Settings' && t !== 'Preferences') return;
+          const b = e.getBoundingClientRect();
+          if (b.width < 20 || b.height < 12 || b.width > 320 || b.height > 74) return;
+          if (b.top < vh * 0.35) return;
+          cs.push({x: Math.round(b.x + b.width/2), y: Math.round(b.y + b.height/2),
+                   top: Math.round(b.top), h: Math.round(b.height)});
+        });
+        if (!cs.length) return 'none';
+        cs.sort(function(p, q){ return q.top - p.top; });
+        return JSON.stringify(cs[0]);
+        """)
+    except Exception:
+        r = 'none'
+    log('    Settings 菜单项: %s' % r)
+    if not r or r == 'none':
+        return False
+    try:
+        p = json.loads(r)
+    except Exception:
+        return False
+    hm.click_xy(p['x'], p['y'])
+    time.sleep(random.uniform(2.6, 3.6))
+    return True
+
+
+PAT_INVITE = 'redeem.{0,14}invite|invite code|邀请码|invitation code'
+
+
+def open_settings(tab, hm):
+    """反复尝试「点左下角 ≡ → 菜单里点 Settings」，直到设置面板出现"""
+    for attempt in range(1, 4):
+        if _hit(tab, hm, PAT_INVITE, y0=0.0, y1=1.0, dry=True):
+            log('  设置面板已打开')
             return True
+        open_side_menu(tab, hm)
+        time.sleep(random.uniform(2.2, 3.0))
+        shot(tab, 'side-menu-%d' % attempt)
+        click_settings_item(tab, hm)
+        if _hit(tab, hm, PAT_INVITE, y0=0.0, y1=1.0, dry=True):
+            log('  设置面板已打开（第%d次）' % attempt)
+            return True
+        log('  第%d次尝试没打开设置面板' % attempt)
         time.sleep(1.5)
     return False
 
@@ -957,28 +973,16 @@ def click_settings_item(tab, hm):
 def enter_invite(tab, hm):
     """左下角按钮 → Settings → 邀请码 → 填入 → Confirm"""
     log('  --- 填邀请码 %s ---' % INVITE_CODE)
-    if not open_side_menu(tab, hm):
-        log('  没找到左下角菜单按钮')
+    if not open_settings(tab, hm):
+        log('  没能打开设置面板')
+        dump_ui(muse_frame(tab), 'settings-fail')
         return False
-    time.sleep(random.uniform(1.8, 2.6))
-    shot(tab, 'side-menu')
-    dump_ui(muse_frame(tab), 'side-menu')
+    shot(tab, 'settings')
+    dump_ui(muse_frame(tab), 'settings')
 
-    # 新版 UI 左下角本身就是 Settings 按钮，点一下设置面板就已经开了；
-    # 旧版是 ≡ 弹出小菜单再选 Settings。所以先直接找邀请码入口，
-    # 找不到才补点一次 Settings（避免把刚打开的面板又点关）。
-    pat_invite = 'redeem.{0,14}invite|invite code|邀请码|invitation code'
-    hit = _hit(tab, hm, pat_invite, y0=0.08, y1=0.78)
+    hit = _hit(tab, hm, PAT_INVITE, y0=0.0, y1=1.0)
     if not hit:
-        # ≡ 已经把菜单弹出来了，精确点菜单里最靠下的 Settings 项
-        if not click_settings_item(tab, hm):
-            log('  没能打开设置面板')
-            return False
-        shot(tab, 'settings')
-        dump_ui(muse_frame(tab), 'settings')
-        hit = _hit(tab, hm, pat_invite, y0=0.02, y1=0.95)
-    if not hit:
-        hit = _hit(tab, hm, 'invite|referral|promo', y0=0.08, y1=0.78)
+        hit = _hit(tab, hm, 'invite|referral|promo', y0=0.05, y1=0.95)
     if not hit:
         log('  设置里没有邀请码入口')
         return False
@@ -1114,6 +1118,35 @@ def chat_with_muse(tab, hm):
     log('  对话完成，共发送 %d 条' % sent)
 
 
+def warm_up(tab, hm):
+    """Muse 要点第一句话才开始初始化（Warming up）。
+    初始化期间点设置、点输入框都没反应，所以先热一句把后台跑起来。"""
+    f = muse_frame(tab)
+    box = chat_box(f)
+    if not box:
+        log('  热身：没找到消息框，跳过')
+        return False
+    log('  热身：先发一句唤醒 Muse')
+    hm.click_xy(box['x'], box['y'])
+    time.sleep(random.uniform(0.5, 0.9))
+    clear_field(tab)
+    hm.type('Hey Muse, just getting set up here.', fast=False)
+    time.sleep(0.6)
+    press_enter(tab)
+    t0 = time.time()
+    while time.time() - t0 < 200:
+        time.sleep(6)
+        b = fbody(muse_frame(tab) or f)
+        if 'Warming up' not in b:
+            log('  热身完成（%.0fs）' % (time.time() - t0))
+            shot(tab, 'warmed')
+            return True
+        if int(time.time() - t0) % 30 < 7:
+            log('    仍在 Warming up（%.0fs）' % (time.time() - t0))
+    log('  热身超时（200s），继续尝试')
+    return False
+
+
 def post_login(tab, hm):
     """进应用后的收尾：填邀请码 + 聊几句"""
     log('  ===== 登录后处理：邀请码 / 英语对话 =====')
@@ -1122,19 +1155,14 @@ def post_login(tab, hm):
     if not f:
         log('  登录后拿不到 frame，跳过收尾')
         return
-
-    # Muse 首次进来会 Warming up，这期间点设置/输入框都会被忽略，必须等它可用
-    t0 = time.time()
-    while time.time() - t0 < 300:
-        b = fbody(muse_frame(tab) or f)
-        if 'Warming up' not in b:
-            log('  Muse 就绪（%.0fs）' % (time.time() - t0))
-            break
-        if int(time.time() - t0) % 30 < 3:
-            log('  仍在 Warming up（%.0fs）' % (time.time() - t0))
-        time.sleep(5)
     shot(tab, 'app-loaded')
     dump_ui(f, 'app-loaded')
+
+    # 先把 Muse 唤醒（首次交互才触发初始化），否则设置面板点不开
+    try:
+        warm_up(tab, hm)
+    except Exception as e:
+        log('  热身异常 %s %s' % (type(e).__name__, e))
     try:
         enter_invite(tab, hm)
     except Exception as e:
