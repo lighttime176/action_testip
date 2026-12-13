@@ -1,2 +1,25 @@
 [   0.0s] EXCEPTION UnicodeEncodeError 'charmap' codec can't encode characters in position 21-23: character maps to <undefined>
 [   0.0s] EXIT 4
+[   0.0s] ===== Muse 注册（Actions）=====
+[   0.0s] 邮箱: g1mcvzaa3@outlook.com | 入口: direct | 节点: -
+[   0.0s] 本次姓名: Owen Patterson | 生日: June 13 2000
+[   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
+[   9.3s] 打开直连入口1: https://muse.ai/
+[  20.0s]     [截图] shots\01-open-1.png
+[  21.3s]   入口1 命中输入框
+[  21.3s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
+[  21.4s]     [截图] shots\02-landing.png
+[  26.6s]   第1次 值='g1mcvzaa3@outlook.com' Continue=enabled
+[  26.6s]     [截图] shots\03-email-filled.png
+[  29.2s]   邮件基线 269
+[  30.0s]   Continue 已点击 05:13:09
+[  32.0s]   验证码页就绪
+[  32.1s]     [截图] shots\04-code-page.png
+[  45.7s]   邮件到达 | Confirm your email for your new Meta account | ['187346']
+[  46.0s]   验证码 187346
+[  48.9s]   码值 '187346'
+[  50.1s]   下一步: What’s your birthday? | This information won’t be public. Why do I need to provide my birt
+[  50.2s]     [截图] shots\05-after-code.png
+[  50.2s] RESULT: UNKNOWN 末态: What’s your birthday? | This information won’t be public. Why do I need to provide my birthday? | Birthday | MonthDecemb
+[  50.2s]     [截图] shots\06-final.png
+[  50.2s] EXIT 4
