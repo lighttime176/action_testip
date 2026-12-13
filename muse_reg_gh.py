@@ -27,6 +27,13 @@ import email
 import imaplib
 from email.header import decode_header
 
+# Windows runner 控制台默认 cp1252，中文日志会抛 UnicodeEncodeError，强制 utf-8
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception:
+        pass
+
 # ============================ 配置 ============================
 TARGET_EMAIL = os.environ.get('TARGET_EMAIL', '').strip()
 MAIL_USER = os.environ.get('MAIL_USER', '').strip()
