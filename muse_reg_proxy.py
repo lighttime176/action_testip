@@ -952,12 +952,118 @@ def click_settings_item(tab, hm):
 PAT_INVITE = 'redeem.{0,14}invite|invite code|邀请码|invitation code'
 
 
+def finish_onboarding(tab, hm):
+    """首次进应用会停在激活引导：'What would you like to call me?' + Alder/Luna/Muse。
+    不选完这一步，设置面板点不开、发消息也不会回复。"""
+    f = muse_frame(tab)
+    if not f:
+        return False
+    try:
+        b = fbody(f)
+        u = tab.url or ''
+    except Exception:
+        b, u = '', ''
+    if not ('What would you like to call me' in b or 'personal agent' in b
+            or 'activation_view=setup' in u):
+        return False
+    log('  检测到新手引导（选助手名），先完成')
+    shot(tab, 'onboarding')
+    for name in ('Muse', 'Alder', 'Luna'):
+        try:
+            r = f.run_js("""
+            const want = %s;
+            const cs = [];
+            document.querySelectorAll('button,[role="button"]').forEach(function(e){
+              const t = (e.innerText || '').trim();
+              if (t !== want) return;
+              const b = e.getBoundingClientRect();
+              if (b.width < 40 || b.height < 14) return;
+              cs.push({x: Math.round(b.x + b.width/2), y: Math.round(b.y + b.height/2),
+                       a: Math.round(b.width*b.height)});
+            });
+            if (!cs.length) return 'none';
+            cs.sort(function(p, q){ return p.a - q.a; });
+            return JSON.stringify(cs[0]);
+            """ % json.dumps(name))
+        except Exception:
+            r = 'none'
+        log('    助手名候选 %s: %s' % (name, r))
+        if r and r != 'none':
+            try:
+                p = json.loads(r)
+            except Exception:
+                continue
+            hm.click_xy(p['x'], p['y'])
+            log('    已选助手名 %s @%s,%s' % (name, p['x'], p['y']))
+            time.sleep(random.uniform(4.0, 6.0))
+            shot(tab, 'onboarding-done')
+            # 有的版本选完还要点一次 Continue / Get started
+            try:
+                _hit(tab, hm, '^(continue|next|get started|done|ok)$', y0=0.15, y1=0.95)
+            except Exception:
+                pass
+            time.sleep(random.uniform(3.0, 5.0))
+            shot(tab, 'onboarding-after')
+            log('    引导后: %s' % fbody(muse_frame(tab) or f)[:90])
+            return True
+    return False
+
+
+def click_sidebar_settings(tab, hm):
+    """精确点左侧栏底部的 Settings 按钮（实测 0,689,72,56）。
+    不能用「最靠下的按钮」代替——它上面还有个 Get the Muse app。"""
+    f = muse_frame(tab)
+    if not f:
+        return False
+    try:
+        r = f.run_js("""
+        const vw = innerWidth, vh = innerHeight;
+        const cs = [];
+        document.querySelectorAll('button,[role="button"],a').forEach(function(e){
+          const l = ((e.getAttribute('aria-label')||'') + ' ' + (e.getAttribute('title')||'')
+                     + ' ' + (e.innerText||'')).trim().replace(/\\s+/g, ' ');
+          if (!/^(settings|preferences)$/i.test(l)) return;
+          const b = e.getBoundingClientRect();
+          if (b.width < 20 || b.height < 16) return;
+          if (b.left > vw * 0.22) return;
+          cs.push({x: Math.round(b.x + b.width/2), y: Math.round(b.y + b.height/2),
+                   top: Math.round(b.top), a: Math.round(b.width*b.height)});
+        });
+        if (!cs.length) return 'none';
+        cs.sort(function(p, q){ return p.top - q.top; });
+        return JSON.stringify(cs);
+        """)
+    except Exception:
+        r = 'none'
+    log('    侧边栏 Settings 候选: %s' % r)
+    if not r or r == 'none':
+        return False
+    try:
+        cs = json.loads(r)
+    except Exception:
+        return False
+    if not cs:
+        return False
+    p = cs[-1]
+    hm.click_xy(p['x'], p['y'])
+    log('    已点侧边栏 Settings @%s,%s' % (p['x'], p['y']))
+    return True
+
+
 def open_settings(tab, hm):
-    """反复尝试「点左下角 ≡ → 菜单里点 Settings」，直到设置面板出现"""
+    """反复尝试打开设置面板：优先直接点侧边栏底部 Settings，失败再退回 ≡ 菜单"""
     for attempt in range(1, 4):
         if _hit(tab, hm, PAT_INVITE, y0=0.0, y1=1.0, dry=True):
             log('  设置面板已打开')
             return True
+        if click_sidebar_settings(tab, hm):
+            time.sleep(random.uniform(2.4, 3.4))
+            if _hit(tab, hm, PAT_INVITE, y0=0.0, y1=1.0, dry=True):
+                log('  设置面板已打开（直点 Settings）')
+                return True
+            log('  直点 Settings 后没看到邀请码入口，退回 ≡ 菜单')
+        _esc(tab, 1)
+        time.sleep(0.8)
         open_side_menu(tab, hm)
         time.sleep(random.uniform(2.2, 3.0))
         shot(tab, 'side-menu-%d' % attempt)
@@ -1158,7 +1264,13 @@ def post_login(tab, hm):
     shot(tab, 'app-loaded')
     dump_ui(f, 'app-loaded')
 
-    # 先把 Muse 唤醒（首次交互才触发初始化），否则设置面板点不开
+    # 首次进应用会停在「What would you like to call me?」，必须先走完引导，
+    # 否则热身消息、设置面板、聊天输入全都会被忽略
+    try:
+        finish_onboarding(tab, hm)
+    except Exception as e:
+        log('  引导流程异常 %s %s' % (type(e).__name__, e))
+    # 再把 Muse 唤醒（首次交互才触发初始化），否则设置面板点不开
     try:
         warm_up(tab, hm)
     except Exception as e:
