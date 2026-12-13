@@ -469,46 +469,100 @@ def fill_email(tab, hm, addr, tries=4):
     return None, False
 
 
-def fill_profile(f, hm):
-    def type_in(sel, txt):
+def pick(f, hm, label, value):
+    """点开生日下拉并选值，兼容原生 select / 自定义 listbox，找不到就滚动再试"""
+    ele = None
+    for sel in ('css:button[aria-label="%s"]' % label,
+                'css:div[role="button"][aria-label="%s"]' % label,
+                'css:select[aria-label="%s"]' % label):
         try:
-            e = f.ele('css:' + sel, timeout=8)
+            ele = f.ele(sel, timeout=2)
+            if ele:
+                break
         except Exception:
-            return False
+            continue
+    if not ele:
+        log('    %s 下拉未找到' % label)
+        return 'nobtn'
+
+    try:
+        tag = ele.run_js('return this.tagName')
+    except Exception:
+        tag = ''
+
+    if tag == 'SELECT':
+        try:
+            r = ele.run_js("const v=%s; const o=[...this.options].find(x=>x.textContent.trim()===v);"
+                           "if(!o) return 'no'; this.value=o.value;"
+                           "this.dispatchEvent(new Event('change',{bubbles:true})); return 'ok';"
+                           % json.dumps(value))
+        except Exception:
+            r = 'err'
+        log('    %s -> %s (select)' % (label, r))
+        return r
+
+    hm.click_ele(ele)
+    time.sleep(random.uniform(0.7, 1.0))
+    try:
+        n = f.run_js("return document.querySelectorAll('[role=\"option\"]').length")
+        log('    %s 展开 option 数=%s' % (label, n))
+    except Exception:
+        pass
+
+    r = 'no'
+    for _ in range(4):
+        try:
+            r = f.run_js("const v=%s;"
+                         "const ops=[...document.querySelectorAll('[role=\"option\"],[role=\"menuitem\"]')];"
+                         "const op=ops.find(e=>(e.innerText||'').trim()===v);"
+                         "if(!op) return 'no'; op.click(); return 'ok';" % json.dumps(value))
+        except Exception:
+            r = 'err'
+        if r == 'ok':
+            break
+        try:
+            f.run_js("const box=[...document.querySelectorAll('[role=\"listbox\"],[role=\"menu\"]')].pop();"
+                     "if(box) box.scrollTop += 320; return 1;")
+        except Exception:
+            pass
+        time.sleep(0.6)
+    time.sleep(random.uniform(0.4, 0.7))
+    log('    %s -> %s' % (label, r))
+    return r
+
+
+def fill_birthday(f, hm):
+    """新版流程的生日页：只填 Month/Day/Year + Confirm，没有姓名"""
+    pick(f, hm, 'Month', BIRTH[0])
+    pick(f, hm, 'Day', BIRTH[1])
+    pick(f, hm, 'Year', BIRTH[2])
+    got = None
+    try:
+        got = f.run_js("return ['Month','Day','Year'].map(function(L){"
+                       "const b=document.querySelector('button[aria-label=\"'+L+'\"]');"
+                       "return b? b.innerText.replace(/\\n/g,' ').trim() : '?';})")
+        log('    生日回读:', got)
+    except Exception:
+        pass
+    return got
+
+
+def fill_name(f, hm):
+    """旧版流程的姓名页（Finish creating）"""
+    for label, txt in (('First name', FIRST), ('Last name', LAST)):
+        try:
+            e = f.ele('css:input[aria-label="%s"]' % label, timeout=6)
+        except Exception:
+            e = None
+        if not e:
+            log('    缺 %s 输入框' % label)
+            continue
         hm.click_ele(e)
         time.sleep(random.uniform(0.25, 0.5))
         hm.type(txt, fast=True)
-        return True
-
-    type_in('input[aria-label="First name"]', FIRST)
-    type_in('input[aria-label="Last name"]', LAST)
-
-    def pick(label, value):
-        lbl, val = json.dumps(label), json.dumps(value)
-        try:
-            f.run_js("const b=document.querySelector('button[aria-label='+%s+']');"
-                     "if(b&&b.getAttribute('aria-expanded')!=='true')b.click(); return 1;" % lbl)
-        except Exception:
-            return 'err'
-        time.sleep(random.uniform(0.7, 1.1))
-        try:
-            r = f.run_js("const op=[...document.querySelectorAll('[role=\"option\"]')]"
-                         ".find(e=>(e.innerText||'').trim()===%s); if(!op)return 'no'; op.click(); return 'ok';" % val)
-        except Exception:
-            r = 'err'
-        time.sleep(random.uniform(0.5, 0.9))
-        log('    %s -> %s' % (label, r))
-        return r
-
-    pick('Month', BIRTH[0])
-    pick('Day', BIRTH[1])
-    pick('Year', BIRTH[2])
     try:
-        log('    资料:', f.run_js("""return [document.querySelector('input[aria-label="First name"]').value,
-            document.querySelector('input[aria-label="Last name"]').value,
-            document.querySelector('button[aria-label="Month"]').innerText.trim(),
-            document.querySelector('button[aria-label="Day"]').innerText.trim(),
-            document.querySelector('button[aria-label="Year"]').innerText.trim()]"""))
+        log('    姓名回读:', f.run_js(
+            "return [...document.querySelectorAll('input[aria-label$=\"name\"]')].map(function(e){return e.value})"))
     except Exception:
         pass
 
@@ -672,22 +726,42 @@ def main():
     log('  下一步:', fbody(f)[:90])
     shot(tab, 'after-code')
 
-    if 'Finish creating' in fbody(f):
-        fill_profile(f, hm)
-        shot(tab, 'profile-filled')
+    def confirm(fh, tag):
         try:
-            hm.click_ele(f.ele('xpath://button[normalize-space()="Confirm"]', timeout=6))
-            log('  已确认提交')
+            hm.click_ele(fh.ele('xpath://button[normalize-space()="Confirm"]', timeout=6))
+            log('  已点 Confirm（%s）' % tag)
         except Exception as e:
-            log('  Confirm 点击失败', e)
-        for _ in range(12):
+            log('  Confirm 点击失败（%s）%s' % (tag, type(e).__name__))
+            return
+        for _ in range(14):
             time.sleep(2)
-            if dark_modal(f):
-                log('  >>> 深色弹窗'); break
-            if 'Finish creating' not in fbody(f):
-                break
-        log('  提交后:', fbody(f)[:110])
-        shot(tab, 'after-confirm')
+            fh = muse_frame(tab) or fh
+            if dark_modal(fh):
+                log('  >>> 深色弹窗'); return
+            if tag == '生日' and 'birthday' not in fbody(fh).lower():
+                return
+            if tag == '姓名' and 'Finish creating' not in fbody(fh):
+                return
+
+    # ---- 阶段 A：生日页（新版流程：验证码后先填生日，页面上没有姓名）----
+    f = muse_frame(tab) or f
+    if 'birthday' in fbody(f).lower():
+        log('  生日页')
+        fill_birthday(f, hm)
+        shot(tab, 'birthday-filled')
+        confirm(f, '生日')
+
+    # ---- 阶段 B：姓名页（旧版流程，或生日之后才出现）----
+    f = muse_frame(tab) or f
+    if 'Finish creating' in fbody(f) or find_any(f, ['css:input[aria-label="First name"]'], 0.8):
+        log('  姓名页')
+        fill_name(f, hm)
+        shot(tab, 'name-filled')
+        confirm(f, '姓名')
+
+    f = muse_frame(tab) or f
+    log('  提交后:', fbody(f)[:110])
+    shot(tab, 'after-confirm')
 
     if dark_modal(f):
         log('RESULT: REJECT 深色弹窗（被拒）')
