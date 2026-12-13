@@ -792,7 +792,7 @@ def dump_ui(f, tag, limit=40):
     return rows
 
 
-def _hit(tab, hm, pattern, tags='button,[role="button"],a,li,div,span,p,label', y0=0.0, y1=1.0):
+def _hit(tab, hm, pattern, tags='button,[role="button"],a,li,div,span,p,label', y0=0.0, y1=1.0, dry=False):
     """按文字/aria-label 匹配元素，取最内层那个，真实鼠标点它中心
     y0/y1 是纵向范围（按视口高度比例），用来排除设置面板之外的同名按钮"""
     f = muse_frame(tab)
@@ -830,7 +830,8 @@ def _hit(tab, hm, pattern, tags='button,[role="button"],a,li,div,span,p,label', 
     except Exception:
         return None
     log('    命中 %r %r @%s,%s' % (d['t'], d['l'], d['x'], d['y']))
-    hm.click_xy(d['x'], d['y'])
+    if not dry:
+        hm.click_xy(d['x'], d['y'])
     return d
 
 
@@ -910,6 +911,49 @@ def open_side_menu(tab, hm):
     return False
 
 
+def click_settings_item(tab, hm):
+    """≡ 弹出菜单后，精确点「Settings」那一项。
+    菜单项从上到下是 Keyboard shortcuts / Download apps / Report an issue / Settings，
+    所以取纵向最靠下的那个文字节点。"""
+    f = muse_frame(tab)
+    if not f:
+        return False
+    for attempt in range(3):
+        try:
+            r = f.run_js("""
+            const vh = innerHeight;
+            const cs = [];
+            document.querySelectorAll('button,[role="button"],a,li,div,span').forEach(function(e){
+              const t = (e.innerText || '').trim();
+              if (t !== 'Settings' && t !== 'Preferences') return;
+              const b = e.getBoundingClientRect();
+              if (b.width < 20 || b.height < 12 || b.width > 320 || b.height > 74) return;
+              if (b.top < vh * 0.35) return;
+              cs.push({x: Math.round(b.x + b.width/2), y: Math.round(b.y + b.height/2),
+                       top: Math.round(b.top), h: Math.round(b.height)});
+            });
+            if (!cs.length) return 'none';
+            cs.sort(function(p, q){ return q.top - p.top; });
+            return JSON.stringify(cs[0]);
+            """)
+        except Exception:
+            r = 'none'
+        log('    Settings 菜单项(第%d次): %s' % (attempt + 1, r))
+        if r and r != 'none':
+            try:
+                p = json.loads(r)
+            except Exception:
+                return False
+            hm.click_xy(p['x'], p['y'])
+            time.sleep(random.uniform(2.6, 3.6))
+            if _hit(tab, hm, 'redeem.{0,14}invite|invite code', y0=0.02, y1=0.95, dry=True):
+                log('    设置面板已打开（命中 Redeem invite code）')
+                return True
+            return True
+        time.sleep(1.5)
+    return False
+
+
 def enter_invite(tab, hm):
     """左下角按钮 → Settings → 邀请码 → 填入 → Confirm"""
     log('  --- 填邀请码 %s ---' % INVITE_CODE)
@@ -926,13 +970,13 @@ def enter_invite(tab, hm):
     pat_invite = 'redeem.{0,14}invite|invite code|邀请码|invitation code'
     hit = _hit(tab, hm, pat_invite, y0=0.08, y1=0.78)
     if not hit:
-        if not _hit(tab, hm, 'settings|preferences|设置'):
-            log('  菜单里没有 Settings')
+        # ≡ 已经把菜单弹出来了，精确点菜单里最靠下的 Settings 项
+        if not click_settings_item(tab, hm):
+            log('  没能打开设置面板')
             return False
-        time.sleep(random.uniform(2.6, 3.6))
         shot(tab, 'settings')
         dump_ui(muse_frame(tab), 'settings')
-        hit = _hit(tab, hm, pat_invite, y0=0.08, y1=0.78)
+        hit = _hit(tab, hm, pat_invite, y0=0.02, y1=0.95)
     if not hit:
         hit = _hit(tab, hm, 'invite|referral|promo', y0=0.08, y1=0.78)
     if not hit:
