@@ -155,7 +155,22 @@ def shot(tab, name):
         os.makedirs(SHOT_DIR, exist_ok=True)
         _shot_no[0] += 1
         fp = os.path.join(SHOT_DIR, '%02d-%s.png' % (_shot_no[0], name))
-        tab.get_screenshot(path=fp)
+        # 页面导航瞬间截图会拿到 0 字节空白图，重试两次
+        for _a in range(3):
+            try:
+                tab.get_screenshot(path=fp)
+            except Exception:
+                pass
+            if os.path.exists(fp) and os.path.getsize(fp) > 2000:
+                break
+            time.sleep(1.6)
+        if not os.path.exists(fp) or os.path.getsize(fp) < 2000:
+            log('    [截图无效]', fp)
+            try:
+                os.remove(fp)
+            except Exception:
+                pass
+            return
         log('    [截图]', fp)
     except Exception as e:
         log('    [截图失败]', name, type(e).__name__)
@@ -1390,41 +1405,98 @@ def main():
         return 0
 
     if 'Sorry, something went wrong' in b2:
-        log('  OIDC 报错页（成功态）')
+        log('  OIDC 报错页（成功态）—— 会话已建立，把 muse 重新拉起来')
         shot(tab, 'oidc-error')
+
+        def app_here(secs=40, tag=''):
+            """轮询等应用出现，返回 (frame, body)"""
+            t0 = time.time()
+            while time.time() - t0 < secs:
+                time.sleep(3)
+                fr0 = muse_frame(tab)
+                b0 = fbody(fr0) if fr0 else ''
+                if not b0:
+                    continue
+                if ('Chats' in b0 or 'Message' in b0 or 'Show in library' in b0
+                        or 'side chats' in b0 or 'Hey ' in b0):
+                    log('  应用已出现（%s, %.0fs）: %s'
+                        % (tag, time.time() - t0, b0[:70]))
+                    return fr0, b0
+            fr0 = muse_frame(tab)
+            log('  未进应用（%s）: %s' % (tag, (fbody(fr0) if fr0 else 'no-frame')[:90]))
+            return fr0, (fbody(fr0) if fr0 else '')
+
         if ENTRY == 'proxy':
-            # iframe 里的历史不进浏览器 history，必须点代理页自带的返回键
+            # iframe 的历史不进浏览器 history，点代理自带的 ←
             proxy_back(tab, hm)
-            time.sleep(9)
         else:
             try:
                 tab.back()
-                time.sleep(9)
             except Exception:
                 pass
+        fr, b = app_here(40, '后退后')
         shot(tab, 'after-back')
-        for _ in range(10):
-            time.sleep(3)
-            b = fbody(muse_frame(tab) or f2)
-            if 'Chats' in b or 'Message' in b or 'Get started' in b:
+
+        # 兜底 1：刷新代理页，iframe 重新加载 muse.ai（登录 cookie 已种下）
+        if not ('Chats' in b or 'Message' in b):
+            log('  后退没进应用，刷新代理页重新拉起 muse')
+            try:
+                tab.refresh()
+            except Exception:
+                pass
+            time.sleep(10)
+            fr, b = app_here(40, '刷新后')
+            shot(tab, 'after-reload')
+
+        # 兜底 2：iframe 可能停在营销页，点入口让它自己往下走
+        for txt in ('Get started', 'Continue', 'Log in', 'Sign in'):
+            if 'Chats' in b or 'Message' in b:
+                break
+            fr = muse_frame(tab) or fr
+            if not fr:
+                break
+            try:
+                r = fr.run_js(
+                    "const a=[...document.querySelectorAll('button,a,[role=\"button\"]')]"
+                    ".filter(function(e){const q=e.getBoundingClientRect();"
+                    "return q.width>40&&q.height>20;})"
+                    ".find(function(e){return (e.innerText||'').trim()===%s;});"
+                    "if(a){a.click();return 1;}return 0;" % json.dumps(txt))
+                if r == 1:
+                    log('  点击入口:', txt)
+                    time.sleep(6)
+                    fr, b = app_here(25, '点 %s 后' % txt)
+            except Exception:
+                pass
+
+        f3 = muse_frame(tab) or fr or f2
+        b3 = fbody(f3)
+        if 'Chats' in b3 or 'Message' in b3 or 'Show in library' in b3:
+            shot(tab, 'app')
+            post_login(tab, hm)
+            log('RESULT: OK 已进入应用')
+            return 0
+
+        # Muse 首次会做后台初始化，等它进主界面
+        if 'Setting up' in b3 or 'Preparing' in b3:
+            log('  Muse 初始化中，最多等 10 分钟（期间不关浏览器）')
+            t_setup = time.time()
+            while time.time() - t_setup < 600:
+                time.sleep(10)
+                f3 = muse_frame(tab) or f3
+                b3 = fbody(f3)
+                if 'Chats' in b3 or 'Hey ' in b3 or 'Message' in b3:
+                    log('  初始化完成（%.0fs）' % (time.time() - t_setup))
+                    break
+            shot(tab, 'after-setup')
+            if 'Chats' in b3 or 'Message' in b3:
                 shot(tab, 'app')
                 post_login(tab, hm)
                 log('RESULT: OK 已进入应用')
                 return 0
-        try:
-            f3 = muse_frame(tab)
-            if 'Get started' in fbody(f3):
-                hm.click_ele(f3.ele('xpath://button[normalize-space()="Continue"]', timeout=5))
-                time.sleep(8)
-                shot(tab, 'app')
-        except Exception:
-            pass
-        b = fbody(muse_frame(tab) or f2)
-        if 'Chats' in b or 'Message' in b:
-            post_login(tab, hm)
-            log('RESULT: OK 已进入应用')
-            return 0
-        log('RESULT: PARTIAL OIDC 成功但未确认进应用')
+
+        log('RESULT: PARTIAL OIDC 成功但未确认进应用:', b3[:110])
+        shot(tab, 'oidc-partial')
         return 1
 
     log('RESULT: UNKNOWN 末态:', b2[:120])
