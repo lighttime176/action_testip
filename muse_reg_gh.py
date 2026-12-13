@@ -927,7 +927,8 @@ def chat_with_muse(tab, hm):
             if not busy and len(b) > len(before) + 40:
                 break
         shot(tab, 'chat-%d-reply' % i)
-        log('  第%d轮 页面尾部: %s' % (i, fbody(f)[-110:]))
+        log('  第%d轮 正文 %d -> %d 字' % (i, len(before), len(fbody(f))))
+        log('  第%d轮 尾部: %s' % (i, re.sub(r'\s+', ' ', fbody(f))[-120:]))
     log('  对话完成，共发送 %d 条' % sent)
 
 
