@@ -1,166 +1,25 @@
-[   0.0s] EXCEPTION UnicodeEncodeError 'charmap' codec can't encode characters in position 21-23: character maps to <undefined>
-[   0.0s] EXIT 4
 [   0.0s] ===== Muse 注册（Actions）=====
 [   0.0s] 邮箱: g1mcvzaa3@outlook.com | 入口: direct | 节点: -
-[   0.0s] 本次姓名: Owen Patterson | 生日: June 13 2000
-[   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[   9.3s] 打开直连入口1: https://muse.ai/
-[  20.0s]     [截图] shots\01-open-1.png
-[  21.3s]   入口1 命中输入框
-[  21.3s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
-[  21.4s]     [截图] shots\02-landing.png
-[  26.6s]   第1次 值='g1mcvzaa3@outlook.com' Continue=enabled
-[  26.6s]     [截图] shots\03-email-filled.png
-[  29.2s]   邮件基线 269
-[  30.0s]   Continue 已点击 05:13:09
-[  32.0s]   验证码页就绪
-[  32.1s]     [截图] shots\04-code-page.png
-[  45.7s]   邮件到达 | Confirm your email for your new Meta account | ['187346']
-[  46.0s]   验证码 187346
-[  48.9s]   码值 '187346'
-[  50.1s]   下一步: What’s your birthday? | This information won’t be public. Why do I need to provide my birt
-[  50.2s]     [截图] shots\05-after-code.png
-[  50.2s] RESULT: UNKNOWN 末态: What’s your birthday? | This information won’t be public. Why do I need to provide my birthday? | Birthday | MonthDecemb
-[  50.2s]     [截图] shots\06-final.png
-[  50.2s] EXIT 4
-[   0.0s] ===== Muse 注册（Actions）=====
-[   0.0s] 邮箱: g1mcvzaa3@outlook.com | 入口: direct | 节点: -
-[   0.0s] 本次姓名: Jeremy Roberts | 生日: June 13 2000
-[   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[  11.8s] 打开直连入口1: https://muse.ai/
-[  22.7s]     [截图] shots\01-open-1.png
-[  23.2s]   入口1 命中输入框
-[  23.2s]   页面: Log in | Muse, AI that gets it done for you | Muse, AI thatg
-[  23.3s]     [截图] shots\02-landing.png
-[  27.4s]   第1次 值='g1mcvzaa3@outlook.com' Continue=enabled
-[  27.4s]     [截图] shots\03-email-filled.png
-[  30.3s]   邮件基线 270
-[  31.0s]   Continue 已点击 05:16:37
-[  33.0s]   验证码页就绪
-[  33.0s]     [截图] shots\04-code-page.png
-[  87.7s]   邮件到达 | Confirm your email for your new Meta account | ['898794']
-[  87.9s]   验证码 898794
-[  91.1s]   码值 '898794'
-[  92.4s]   下一步: Finish creating your account | This information won’t be public. Why do I need to provide 
-[  92.4s]     [截图] shots\05-after-code.png
-[  92.4s]   生日页
-[  94.1s]     Month 展开 option 数=12
-[  94.8s]     Month -> ok
-[  96.6s]     Day 展开 option 数=30
-[  97.1s]     Day -> ok
-[  98.8s]     Year 展开 option 数=150
-[  99.4s]     Year -> ok
-[  99.4s]     生日回读: ['June', '13', '2000']
-[  99.5s]     [截图] shots\06-birthday-filled.png
-[ 100.1s]   已点 Confirm（生日）
-[ 128.5s]   姓名页
-[ 132.9s]     姓名回读: ['Jeremy', 'Roberts']
-[ 133.0s]     [截图] shots\07-name-filled.png
-[ 133.6s]   已点 Confirm（姓名）
-[ 140.8s]   提交后: Join the waitlist for Muse | Muse isn’t available in your country or region yet. We’ll let you know when it’s 
-[ 140.8s]     [截图] shots\08-after-confirm.png
-[ 140.8s] RESULT: UNKNOWN 末态: Join the waitlist for Muse | Muse isn’t available in your country or region yet. We’ll let you know when it’s available 
-[ 140.9s]     [截图] shots\09-final.png
-[ 140.9s] EXIT 4
-[   0.0s] ===== Muse 注册（Actions）=====
-[   0.0s] 邮箱: g1mcvzaa3@outlook.com | 入口: direct | 节点: -
-[   0.0s] 本次姓名: Jack Wright | 生日: June 13 2000
-[   1.0s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[   9.9s] 打开直连入口1: https://muse.ai/
-[  19.7s]     [截图] shots\01-open-1.png
-[  21.1s]   入口1 命中输入框
-[  21.1s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
-[  21.2s]     [截图] shots\02-landing.png
-[  25.4s]   第1次 值='g1mcvzaa3@outlook.com' Continue=enabled
-[  25.5s]     [截图] shots\03-email-filled.png
-[  28.8s]   邮件基线 271
-[  29.6s]   Continue 已点击 05:20:40
-[  31.6s]   验证码页就绪
-[  31.6s]     [截图] shots\04-code-page.png
-[  44.9s]   邮件到达 | Use code 373950 to log in | ['373950']
-[  45.5s]   验证码 373950
-[  48.5s]   码值 '373950'
-[  49.7s]   下一步: Continue with your Meta Account | We found a Meta Account associated with your info. You c
-[  49.8s]     [截图] shots\05-after-code.png
-[  50.6s]   提交后: Continue with your Meta Account | We found a Meta Account associated with your info. You can use Muse with you
-[  50.7s]     [截图] shots\06-after-confirm.png
-[  51.4s]   再点 Continue
-[  60.4s] RESULT: UNKNOWN 末态: Get started with Muse | Your personal AI agent | Hand off tasks, from sorting your inbox to booking a reservation. Muse 
-[  60.4s]     [截图] shots\07-final.png
-[  60.4s] EXIT 4
-[   0.0s] ===== Muse 注册（Actions）=====
-[   0.0s] 邮箱: g1mcvzaa3@outlook.com | 入口: direct | 节点: -
-[   0.0s] 本次姓名: Jack Gibson | 生日: June 13 2000
-[   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[   9.0s] 打开直连入口1: https://muse.ai/
-[  19.7s]     [截图] shots\01-open-1.png
-[  20.9s]   入口1 命中输入框
-[  21.0s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
-[  21.0s]     [截图] shots\02-landing.png
-[  25.6s]   第1次 值='g1mcvzaa3@outlook.com' Continue=enabled
-[  25.6s]     [截图] shots\03-email-filled.png
-[  28.7s]   邮件基线 272
-[  29.2s]   Continue 已点击 05:23:04
-[  31.2s]   验证码页就绪
-[  31.3s]     [截图] shots\04-code-page.png
-[  61.9s] EXCEPTION abort command: SEARCH => socket error: EOF
-[  61.9s] EXIT 4
-[   0.0s] ===== Muse 注册（Actions）=====
-[   0.0s] 邮箱: g1mcvzaa3@outlook.com | 入口: direct | 节点: -
-[   0.0s] 本次姓名: Evan Hughes | 生日: June 13 2000
-[   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[   9.3s] 打开直连入口1: https://muse.ai/
-[  21.3s]     [截图] shots\01-open-1.png
-[  22.6s]   入口1 命中输入框
-[  22.7s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
-[  22.7s]     [截图] shots\02-landing.png
-[  26.8s]   第1次 值='g1mcvzaa3@outlook.com' Continue=enabled
-[  26.8s]     [截图] shots\03-email-filled.png
-[  36.7s]   邮件基线 273
-[  37.4s]   Continue 已点击 05:25:41
-[  39.4s]   验证码页就绪
-[  39.5s]     [截图] shots\04-code-page.png
-[  53.3s]   邮件到达 | Use code 142220 to log in | ['142220']
-[  53.5s]   验证码 142220
-[  56.4s]   码值 '142220'
-[  57.6s]   下一步: Continue with your Meta Account | We found a Meta Account associated with your info. You c
-[  57.7s]     [截图] shots\05-after-code.png
-[  58.5s]   提交后: Continue with your Meta Account | We found a Meta Account associated with your info. You can use Muse with you
-[  58.6s]     [截图] shots\06-after-confirm.png
-[  59.2s]   再点 Continue
-[  68.2s]   已进入 Muse 引导页
-[  68.3s]     [截图] shots\07-muse-getstarted.png
-[  69.0s]   引导页 Continue
-[ 105.3s] RESULT: OK_APP 已在 Muse（引导页/加载中）: Get started with Muse | Your personal AI agent | Hand off tasks, from sorting your inbox t
-[ 105.4s]     [截图] shots\08-muse-partial.png
-[ 105.4s] EXIT 0
-[   0.0s] ===== Muse 注册（Actions）=====
-[   0.0s] 邮箱: g1mcvzaa3@outlook.com | 入口: direct | 节点: -
-[   0.0s] 本次姓名: Justin Rice | 生日: June 13 2000
-[   0.8s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[  13.6s] 打开直连入口1: https://muse.ai/
-[  24.8s]     [截图] shots\01-open-1.png
-[  25.4s]   入口1 命中输入框
-[  25.4s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
-[  25.5s]     [截图] shots\02-landing.png
-[  29.8s]   第1次 值='g1mcvzaa3@outlook.com' Continue=enabled
-[  29.9s]     [截图] shots\03-email-filled.png
-[  32.4s]   邮件基线 274
-[  33.1s]   Continue 已点击 05:28:58
-[  35.1s]   验证码页就绪
-[  35.1s]     [截图] shots\04-code-page.png
-[  44.0s]   邮件到达 | Use code 167079 to log in | ['167079']
-[  44.7s]   验证码 167079
-[  47.3s]   码值 '167079'
-[  48.6s]   下一步: Continue with your Meta Account | We found a Meta Account associated with your info. You c
-[  48.6s]     [截图] shots\05-after-code.png
-[  49.5s]   提交后: Continue with your Meta Account | We found a Meta Account associated with your info. You can use Muse with you
-[  49.5s]     [截图] shots\06-after-confirm.png
-[  50.3s]   再点 Continue
-[  59.3s]   已进入 Muse 引导页
-[  59.3s]     [截图] shots\07-muse-getstarted.png
-[  59.3s]   引导页 Continue(第1次): 632,627
-[  63.1s]   引导页后: Show in library | ChatsOpen chat and side chats | Message
-[  63.1s] RESULT: OK 已进入 Muse 应用
-[  63.1s]     [截图] shots\08-app.png
-[  63.1s] EXIT 0
+[   0.0s] 本次姓名: Adam Willis | 生日: June 13 2000
+[   0.5s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
+[  15.1s] 打开直连入口1: https://muse.ai/
+[  25.7s]     [截图] shots\01-open-1.png
+[  26.4s]   入口1 命中输入框
+[  26.4s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
+[  26.5s]     [截图] shots\02-landing.png
+[  31.6s]   第1次 值='g1mcvzaa3@outlook.com' Continue=enabled
+[  31.6s]     [截图] shots\03-email-filled.png
+[  35.2s]   邮件基线 279
+[  35.8s]   Continue 已点击 05:32:39
+[  37.9s]   验证码页就绪
+[  37.9s]     [截图] shots\04-code-page.png
+[  55.2s]   邮件到达 | Use code 822063 to log in | ['822063']
+[  55.5s]   验证码 822063
+[  58.6s]   码值 '822063'
+[  61.8s]   下一步: Show in library
+[  61.9s]     [截图] shots\05-after-code.png
+[  62.9s]   提交后: Show in library
+[  62.9s]     [截图] shots\06-after-confirm.png
+[  63.0s] RESULT: UNKNOWN 末态: Show in library
+[  63.1s]     [截图] shots\07-final.png
+[  63.1s] EXIT 4
