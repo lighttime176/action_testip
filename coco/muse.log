@@ -1,32 +1,37 @@
 [   0.0s] ===== Muse 注册（Actions）=====
 [   0.0s] 邮箱: h1vxcvs33@outlook.com | 入口: proxy | 节点: tw
-[   0.0s] 本次姓名: Thomas Olson | 生日: June 13 2000
-[   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[   6.5s] 打开代理页: https://shifter.io/cn/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F&country=tw
-[  18.7s]     [截图] shots\01-open.png
-[  19.6s]   验证码坐标 {'x': 494, 'y': 422}
-[  32.0s]   验证码通过
-[  32.2s]     [截图] shots\02-proxy-captcha.png
-[  32.2s]   代理就绪（0s）
-[  32.2s]   代理已装载 muse: Log in | Muse, AI that gets it done for you | Muse, AI thatg
-[  32.3s]   页面: Log in | Muse, AI that gets it done for you | Muse, AI thatg
-[  32.5s]     [截图] shots\03-landing.png
-[  37.2s]   第1次 值='h1vxcvs33@outlook.com' Continue=enabled
-[  37.4s]     [截图] shots\04-email-filled.png
-[  40.9s]   邮件基线 294
-[  41.7s]   Continue 已点击 06:59:57
-[  57.5s]   验证码页就绪
-[  57.6s]     [截图] shots\05-code-page.png
-[  81.7s]   邮件到达 | Use code 474896 to log in | ['474896']
-[  82.0s]   验证码 474896
-[  84.8s]   码值 '474896'
-[  90.7s]   下一步: Sorry, something went wrong. | We're working on getting this fixed as soon as we can. | Go
-[  90.8s]     [截图] shots\06-after-code.png
-[  91.6s]   提交后: Sorry, something went wrong. | We're working on getting this fixed as soon as we can. | Go Back |  Meta © 2026
-[  91.7s]     [截图] shots\07-after-confirm.png
-[  91.7s]   OIDC 报错页（成功态）
-[  91.9s]     [截图] shots\08-oidc-error.png
-[  91.9s]   代理后退按钮: 61,28
-[ 101.4s]     [截图] shots\09-after-back.png
-[ 251.6s] RESULT: PARTIAL OIDC 成功但未确认进应用
-[ 251.6s] EXIT 1
+[   0.0s] 本次姓名: Alan Barnes | 生日: June 13 2000
+[   0.3s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
+[   6.7s] 打开代理页: https://shifter.io/cn/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F&country=tw
+[  16.1s]     [截图] shots\01-open.png
+[  16.8s]   验证码坐标 {'x': 494, 'y': 422}
+[  44.4s]   验证码通过
+[  44.5s]     [截图] shots\02-proxy-captcha.png
+[  56.6s]   代理就绪（12s）
+[  56.7s]   代理已装载 muse: Log in | Muse, AI that gets it done for you | Muse, AI thatg
+[  56.7s]   页面: Log in | Muse, AI that gets it done for you | Muse, AI thatg
+[  56.8s]     [截图] shots\03-landing.png
+[  61.0s]   第1次 值='h1vxcvs33@outlook.com' Continue=enabled
+[  61.1s]     [截图] shots\04-email-filled.png
+[  63.7s]   邮件基线 296
+[  64.4s]   Continue 已点击 07:05:58
+[  66.7s]   验证码页就绪
+[  66.8s]     [截图] shots\05-code-page.png
+[ 101.6s]   邮件到达 | Use code 667531 to log in | ['667531']
+[ 101.9s]   验证码 667531
+[ 105.0s]   码值 '667531'
+[ 112.4s]   下一步: Sorry, something went wrong. | We're working on getting this fixed as soon as we can. | Go
+[ 112.5s]     [截图] shots\06-after-code.png
+[ 113.3s]   提交后: Sorry, something went wrong. | We're working on getting this fixed as soon as we can. | Go Back |  Meta © 2026
+[ 113.4s]     [截图] shots\07-after-confirm.png
+[ 113.4s]   OIDC 报错页（成功态）—— 会话已建立，把 muse 重新拉起来
+[ 113.5s]     [截图] shots\08-oidc-error.png
+[ 113.5s]   代理后退按钮: 61,28
+[ 175.5s]   未进应用（后退后）: no-frame
+[ 175.9s]     [截图] shots\09-after-back.png
+[ 175.9s]   后退没进应用，刷新代理页重新拉起 muse
+[ 248.0s]   未进应用（刷新后）: no-frame
+[ 248.4s]     [截图] shots\10-after-reload.png
+[ 268.4s] RESULT: PARTIAL OIDC 成功但未确认进应用: 
+[ 268.9s]     [截图] shots\11-oidc-partial.png
+[ 268.9s] EXIT 1
