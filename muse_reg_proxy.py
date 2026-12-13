@@ -1427,14 +1427,24 @@ def main():
             return fr0, (fbody(fr0) if fr0 else '')
 
         if ENTRY == 'proxy':
-            # iframe 的历史不进浏览器 history，点代理自带的 ←
-            proxy_back(tab, hm)
+            # 注意：代理页的 ← 是「退出代理会话」，点了会回到 shifter 首页，
+            # 不是回到 muse。正确做法是重新打开代理 URL：muse.ai 的登录
+            # cookie 已种在浏览器里，重新进就会直接渲染已登录状态。
+            log('  代理模式：重新进入代理（不点 ← ，那会关闭代理会话）')
+            try:
+                tab.get(PROXY.format(c=COUNTRY))
+            except Exception:
+                pass
+            time.sleep(10)
+            solve_captcha(tab, hm)
+            shot(tab, 'proxy-reopen')
+            fr, b = app_here(60, '重开代理后')
         else:
             try:
                 tab.back()
             except Exception:
                 pass
-        fr, b = app_here(40, '后退后')
+            fr, b = app_here(40, '后退后')
         shot(tab, 'after-back')
 
         # 兜底 1：刷新代理页，iframe 重新加载 muse.ai（登录 cookie 已种下）
