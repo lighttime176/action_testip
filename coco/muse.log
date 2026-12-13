@@ -1,132 +1,69 @@
 [   0.0s] ===== Muse 注册（Actions）=====
-[   0.0s] 邮箱: h1fdsdv333@outlook.com | 入口: proxy | 节点: tw
-[   0.0s] 本次姓名: Andrew Woods | 生日: June 13 2000
+[   0.0s] 邮箱: h1fdsdv333@outlook.com | 入口: direct | 节点: -
+[   0.0s] 本次姓名: Chris Woods | 生日: June 13 2000
 [   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[   6.0s] 打开代理页: https://shifter.io/cn/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F&country=tw
-[  16.6s]     [截图] shots\01-open.png
-[  17.3s]   验证码坐标 {'x': 494, 'y': 422}
-[  28.5s]   验证码通过
-[  28.7s]     [截图] shots\02-proxy-captcha.png
-[  28.7s]   代理就绪（0s）
-[  28.8s]   代理已装载 muse: Log in | Muse, AI that gets it done for you | Muse, AI thatg
-[  28.9s]   页面: Log in | Muse, AI that gets it done for you | Muse, AI thatg
-[  29.1s]     [截图] shots\03-landing.png
-[  34.5s]   第1次 值='h1fdsdv333@outlook.com' Continue=enabled
-[  34.7s]     [截图] shots\04-email-filled.png
-[  38.8s]   邮件基线 307
-[  39.5s]   Continue 已点击 08:26:42
-[  52.1s]   验证码页就绪
-[  52.3s]     [截图] shots\05-code-page.png
-[  67.5s]   邮件到达 | Use code 123158 to log in | ['123158']
-[  67.8s]   验证码 123158
-[  71.1s]   码值 '123158'
-[  78.4s]   下一步: Sorry, something went wrong. | We're working on getting this fixed as soon as we can. | Go
-[  78.6s]     [截图] shots\06-after-code.png
-[  79.4s]   提交后: Sorry, something went wrong. | We're working on getting this fixed as soon as we can. | Go Back |  Meta © 2026
-[  79.6s]     [截图] shots\07-after-confirm.png
-[  79.6s]   OIDC 报错页（成功态）—— 会话已建立，把 muse 重新拉起来
-[  79.7s]     [截图] shots\08-oidc-error.png
-[  79.9s]     [截图] shots\09-oidc-inner.png
-[ 125.1s]   未进应用（Go Back 后）: no-frame
-[ 125.2s]     [截图] shots\10-after-back.png
-[ 125.2s]   代理地址栏: 612,28
-[ 139.8s]     [截图] shots\11-proxy-url-nav.png
-[ 142.9s]   应用已出现（地址栏导航后, 3s）: Show in library | ChatsOpen chat and side chats | Idle | Idle | Messag
-[ 143.1s]     [截图] shots\12-app.png
-[ 143.1s]   ===== 登录后处理：邀请码 / 英语对话 =====
-[ 149.0s]     [截图] shots\13-app-loaded.png
-[ 149.0s]     [UI:app-loaded] 可见元素 19 个
-[ 149.0s]        A||Chat|0,113,72,54
-[ 149.0s]        BUTTON||Search|0,167,72,54
-[ 149.0s]        DIV||Feed|0,221,72,54
-[ 149.0s]        DIV||Ideas|0,275,72,54
-[ 149.0s]        DIV||Goals|0,329,72,54
-[ 149.0s]        DIV||Library|0,383,72,54
-[ 149.0s]        BUTTON||Settings|0,691,72,54
-[ 149.0s]        BUTTON|Show in library||89,25,247,56
-[ 149.0s]        BUTTON|Chats Open chat and side chats||84,12,97,36
-[ 149.0s]        BUTTON||Close panel|1216,12,36,36
-[ 149.0s]        BUTTON||Avatar options|1120,169,32,32
-[ 149.0s]        BUTTON||Activity|925,306,106,28
-[ 149.0s]        BUTTON||Approvals|1032,306,106,28
-[ 149.0s]        BUTTON||Identity|1138,306,106,28
-[ 149.0s]        DIV|Message||104,675,768,58
-[ 149.0s]        TEXTAREA||Message|157,692,622,24
-[ 149.0s]        BUTTON||Attach file|117,688,32,32
-[ 149.0s]        DIV||Agent avatar|460,12,56,56
-[ 149.0s]        DIV||Agent avatar|459,64,57,28
-[ 149.1s]   热身：先发一句唤醒 Muse
-[ 162.5s]     仍在 Warming up（6s）
-[ 187.0s]     仍在 Warming up（31s）
-[ 193.1s]     仍在 Warming up（37s）
-[ 217.5s]     仍在 Warming up（61s）
-[ 248.1s]     仍在 Warming up（92s）
-[ 278.6s]     仍在 Warming up（122s）
-[ 309.2s]     仍在 Warming up（153s）
-[ 339.8s]     仍在 Warming up（183s）
-[ 358.1s]   热身超时（200s），继续尝试
-[ 358.1s]   --- 填邀请码 67JS41 ---
-[ 358.1s]     侧边栏 Settings 候选: [{"x":36,"y":718,"top":691,"a":3888}]
-[ 358.8s]     已点侧边栏 Settings @36,718
-[ 361.9s]   直点 Settings 后没看到邀请码入口，退回 ≡ 菜单
-[ 363.2s]     左下候选(button,[role="): [{"x":36,"y":718,"top":691,"l":"Settings","t":""},{"x":133,"y":704,"top":688,"l":"Attach file","t":""},{"x":36,"y":410,"top":383,"l":"Library","t":""}]
-[ 363.8s]     已点左下角按钮 @36,718 (Settings)
-[ 367.0s]     [截图] shots\14-side-menu-1.png
-[ 367.1s]     Settings 菜单项: none
-[ 367.1s]   第1次尝试没打开设置面板
-[ 368.6s]     侧边栏 Settings 候选: [{"x":36,"y":718,"top":691,"a":3888}]
-[ 369.3s]     已点侧边栏 Settings @36,718
-[ 372.7s]   直点 Settings 后没看到邀请码入口，退回 ≡ 菜单
-[ 373.9s]     左下候选(button,[role="): [{"x":36,"y":718,"top":691,"l":"Settings","t":""},{"x":133,"y":704,"top":688,"l":"Attach file","t":""},{"x":36,"y":410,"top":383,"l":"Library","t":""}]
-[ 374.5s]     已点左下角按钮 @36,718 (Settings)
-[ 377.4s]     [截图] shots\15-side-menu-2.png
-[ 377.4s]     Settings 菜单项: none
-[ 377.4s]   第2次尝试没打开设置面板
-[ 379.0s]     侧边栏 Settings 候选: [{"x":36,"y":718,"top":691,"a":3888}]
-[ 379.6s]     已点侧边栏 Settings @36,718
-[ 382.2s]   直点 Settings 后没看到邀请码入口，退回 ≡ 菜单
-[ 383.4s]     左下候选(button,[role="): [{"x":36,"y":718,"top":691,"l":"Settings","t":""},{"x":133,"y":704,"top":688,"l":"Attach file","t":""},{"x":36,"y":410,"top":383,"l":"Library","t":""}]
-[ 384.2s]     已点左下角按钮 @36,718 (Settings)
-[ 386.5s]     [截图] shots\16-side-menu-3.png
-[ 386.5s]     Settings 菜单项: none
-[ 386.6s]   第3次尝试没打开设置面板
-[ 388.1s]   没能打开设置面板
-[ 388.1s]     [UI:settings-fail] 可见元素 18 个
-[ 388.1s]        A||Chat|0,113,72,54
-[ 388.1s]        BUTTON||Search|0,167,72,54
-[ 388.1s]        DIV||Feed|0,221,72,54
-[ 388.1s]        DIV||Ideas|0,275,72,54
-[ 388.1s]        DIV||Goals|0,329,72,54
-[ 388.1s]        DIV||Library|0,383,72,54
-[ 388.1s]        BUTTON||Settings|0,691,72,54
-[ 388.1s]        BUTTON|Show in library||89,25,247,56
-[ 388.1s]        BUTTON|Chats Open chat and side chats||84,12,97,36
-[ 388.1s]        BUTTON||Close panel|1216,12,36,36
-[ 388.1s]        BUTTON||Activity|925,306,106,28
-[ 388.1s]        BUTTON||Approvals|1032,306,106,28
-[ 388.1s]        BUTTON||Identity|1138,306,106,28
-[ 388.1s]        DIV|Message||104,675,768,58
-[ 388.1s]        TEXTAREA||Message|157,692,622,24
-[ 388.1s]        BUTTON||Attach file|117,688,32,32
-[ 388.1s]        DIV||Agent avatar|460,12,56,56
-[ 388.1s]        DIV||Agent avatar|438,64,101,28
-[ 389.7s]   --- 英语对话 ---
-[ 403.4s]     [截图] shots\17-chat-1-typed.png
-[ 403.6s]   第1轮 已发送: Hey Muse! I just finished setting up. What can you help me with today?
-[ 465.1s]     [截图] shots\18-chat-1-reply.png
-[ 465.2s]   第1轮 正文 122 -> 122 字
-[ 465.3s]   第1轮 尾部: ow in library | ChatsOpen chat and side chats | Warming up | Warming up | Message | Warming up | Assistant is warming up
-[ 477.8s]     [截图] shots\19-chat-2-typed.png
-[ 478.0s]   第2轮 已发送: Nice. Could you help me plan my morning tomorrow?
-[ 539.4s]     [截图] shots\20-chat-2-reply.png
-[ 539.5s]   第2轮 正文 122 -> 122 字
-[ 539.6s]   第2轮 尾部: ow in library | ChatsOpen chat and side chats | Warming up | Warming up | Message | Warming up | Assistant is warming up
-[ 550.0s]     [截图] shots\21-chat-3-typed.png
-[ 550.2s]   第3轮 已发送: Perfect, thanks a lot. Talk to you later!
-[ 611.6s]     [截图] shots\22-chat-3-reply.png
-[ 611.7s]   第3轮 正文 122 -> 122 字
-[ 611.8s]   第3轮 尾部: ow in library | ChatsOpen chat and side chats | Warming up | Warming up | Message | Warming up | Assistant is warming up
-[ 611.8s]   对话完成，共发送 3 条
-[ 612.0s]     [截图] shots\23-final-app.png
-[ 612.0s] RESULT: OK 已进入应用
-[ 612.0s] EXIT 0
+[  10.2s] 打开直连入口1: https://muse.ai/
+[  20.7s]     [截图] shots\01-open-1.png
+[  21.8s]   入口1 命中输入框
+[  21.8s]   页面: Log in | Muse, AI that gets it done for you | Muse, AI thatg
+[  21.9s]     [截图] shots\02-landing.png
+[  26.5s]   第1次 值='h1fdsdv333@outlook.com' Continue=enabled
+[  26.6s]     [截图] shots\03-email-filled.png
+[  29.0s]   邮件基线 310
+[  29.7s]   Continue 已点击 08:37:51
+[  31.7s]   验证码页就绪
+[  31.8s]     [截图] shots\04-code-page.png
+[  57.7s]   邮件到达 | Use code 297492 to log in | ['297492']
+[  57.9s]   验证码 297492
+[  63.9s]   下一步: Show in library
+[  64.0s]     [截图] shots\05-after-code.png
+[  64.9s]   提交后: Show in library
+[  64.9s]     [截图] shots\06-after-confirm.png
+[  65.0s]     [截图] shots\07-app.png
+[  65.0s]   ===== 登录后处理：邀请码 / 英语对话 =====
+[  70.5s]     [截图] shots\08-app-loaded.png
+[  70.5s]     [UI:app-loaded] 可见元素 15 个
+[  70.5s]        A||Chat|0,116,72,56
+[  70.5s]        BUTTON||Search|0,172,72,56
+[  70.5s]        DIV||Feed|0,228,72,56
+[  70.5s]        DIV||Ideas|0,284,72,56
+[  70.5s]        DIV||Goals|0,340,72,56
+[  70.5s]        DIV||Library|0,396,72,56
+[  70.5s]        BUTTON||Settings|0,745,72,56
+[  70.5s]        BUTTON|Show in library||89,25,247,56
+[  70.5s]        BUTTON||Close panel|1216,12,36,36
+[  70.5s]        BUTTON||Activity|925,306,106,28
+[  70.5s]        BUTTON||Approvals|1032,306,106,28
+[  70.5s]        BUTTON||Identity|1138,306,106,28
+[  70.5s]        DIV|||104,731,768,58
+[  70.5s]        TEXTAREA||Message|157,748,622,24
+[  70.5s]        BUTTON||Attach file|117,744,32,32
+[  70.5s]   --- 填邀请码 67JS41 ---
+[  70.5s]     左下候选(button,[role="): [{"x":36,"y":773,"top":745,"l":"Settings","t":""},{"x":133,"y":760,"top":744,"l":"Attach file","t":""}]
+[  71.2s]     已点左下角按钮 @36,773 (Settings)
+[  72.9s]     [截图] shots\09-side-menu.png
+[  72.9s]     [UI:side-menu] 可见元素 2 个
+[  72.9s]        BUTTON||Settings|1200,16,48,48
+[  72.9s]        BUTTON|Try again||577,434,110,36
+[  72.9s]     命中 '' 'Settings' @1224,40
+[  75.8s]     [截图] shots\10-settings.png
+[  75.8s]     [UI:settings] 可见元素 8 个
+[  75.8s]        BUTTON||Settings|1200,16,48,48
+[  75.8s]        BUTTON|Try again||577,434,110,36
+[  75.8s]        BUTTON|General||248,223,192,32
+[  75.8s]        BUTTON|Help & support||248,259,192,32
+[  75.8s]        BUTTON|Legal & safety||248,295,192,32
+[  75.8s]        BUTTON|Log out||248,587,192,32
+[  75.8s]        BUTTON||Close|988,179,28,28
+[  75.8s]        DIV|Meta Account Password, security,||487,229,515,54
+[  75.8s]   设置里没有邀请码入口
+[  77.5s]   --- 英语对话 ---
+[  79.8s]   第1轮 没找到消息框
+[  79.9s]     [截图] shots\11-chat-nobox.png
+[  79.9s]     [UI:chat-nobox] 可见元素 2 个
+[  79.9s]        BUTTON||Settings|1200,16,48,48
+[  79.9s]        BUTTON|Try again||577,434,110,36
+[  79.9s]   对话完成，共发送 0 条
+[  79.9s]     [截图] shots\12-final-app.png
+[  79.9s] RESULT: OK 已进入 Muse 应用（直达）
+[  79.9s] EXIT 0
