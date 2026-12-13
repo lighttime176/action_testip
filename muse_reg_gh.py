@@ -619,6 +619,321 @@ def fill_name(f, hm):
         pass
 
 
+# ==================== 登录成功后：填邀请码 + 英语对话 ====================
+# 邀请码：点左下角「两个横杠」→ Settings → 邀请码按钮 → 填入 → Confirm
+INVITE_CODE = (os.environ.get('INVITE_CODE') or '67JS41').strip()
+CHAT_LINES = [
+    'Hey Muse! I just finished setting up. What can you help me with today?',
+    'Nice. Could you help me plan my morning tomorrow?',
+    'Perfect, thanks a lot. Talk to you later!',
+]
+
+
+def dump_ui(f, tag, limit=40):
+    """把可见按钮/输入框全打进日志，定位不到元素时靠它排查"""
+    if not f:
+        log('    [UI:%s] 没有 frame' % tag)
+        return []
+    try:
+        rows = f.run_js("""
+        const out=[];
+        document.querySelectorAll('button,[role="button"],a,input,textarea,[contenteditable="true"]').forEach(function(e){
+          const b=e.getBoundingClientRect();
+          if(b.width<6||b.height<6) return;
+          if(b.top<-5||b.left<-5||b.top>innerHeight||b.left>innerWidth) return;
+          const t=(e.innerText||'').trim().replace(/\\s+/g,' ').slice(0,32);
+          const l=(e.getAttribute('aria-label')||e.getAttribute('title')||e.getAttribute('placeholder')||'').trim().slice(0,32);
+          out.push(e.tagName+'|'+t+'|'+l+'|'+Math.round(b.x)+','+Math.round(b.y)+','+Math.round(b.width)+','+Math.round(b.height));
+        });
+        return out;
+        """)
+    except Exception as e:
+        log('    [UI:%s] 读取失败 %s' % (tag, type(e).__name__))
+        return []
+    rows = rows or []
+    log('    [UI:%s] 可见元素 %d 个' % (tag, len(rows)))
+    for r in rows[:limit]:
+        log('      ', r)
+    return rows
+
+
+def _hit(tab, hm, pattern, tags='button,[role="button"],a,li,div,span,p,label'):
+    """按文字/aria-label 匹配元素，取最内层那个，真实鼠标点它中心"""
+    f = muse_frame(tab)
+    if not f:
+        return None
+    js = """
+    const re = new RegExp(%s, 'i');
+    const cands = [];
+    document.querySelectorAll(%s).forEach(function(e){
+      const b = e.getBoundingClientRect();
+      if (b.width < 8 || b.height < 8) return;
+      if (b.top < 0 || b.left < 0 || b.top > innerHeight || b.left > innerWidth) return;
+      const t = (e.innerText || '').trim().replace(/\\s+/g, ' ');
+      const l = ((e.getAttribute('aria-label')||'') + ' ' + (e.getAttribute('title')||'')).trim();
+      if (!(re.test(t) || re.test(l))) return;
+      if (t.length > 60) return;
+      cands.push({x: Math.round(b.x + b.width/2), y: Math.round(b.y + b.height/2),
+                  a: Math.round(b.width*b.height), t: t.slice(0,34), l: l.slice(0,34)});
+    });
+    if (!cands.length) return 'none';
+    cands.sort(function(p, q){ return p.a - q.a; });
+    return JSON.stringify(cands[0]);
+    """ % (json.dumps(pattern), json.dumps(tags))
+    try:
+        r = f.run_js(js)
+    except Exception as e:
+        log('    匹配异常 %s' % type(e).__name__)
+        return None
+    if not r or r == 'none':
+        return None
+    try:
+        d = json.loads(r)
+    except Exception:
+        return None
+    log('    命中 %r %r @%s,%s' % (d['t'], d['l'], d['x'], d['y']))
+    hm.click_xy(d['x'], d['y'])
+    return d
+
+
+def _esc(tab, times=2):
+    for _ in range(times):
+        tab.run_cdp('Input.dispatchKeyEvent', type='rawKeyDown', key='Escape', code='Escape',
+                    windowsVirtualKeyCode=27, nativeVirtualKeyCode=27)
+        tab.run_cdp('Input.dispatchKeyEvent', type='keyUp', key='Escape', code='Escape',
+                    windowsVirtualKeyCode=27, nativeVirtualKeyCode=27)
+        time.sleep(0.4)
+
+
+def press_enter(tab):
+    """真实回车：rawKeyDown + char + keyUp（muse 只认这套）"""
+    tab.run_cdp('Input.dispatchKeyEvent', type='rawKeyDown', key='Enter', code='Enter',
+                windowsVirtualKeyCode=13, nativeVirtualKeyCode=13)
+    time.sleep(random.uniform(0.05, 0.12))
+    tab.run_cdp('Input.dispatchKeyEvent', type='char', text='\r', key='Enter', code='Enter',
+                windowsVirtualKeyCode=13)
+    time.sleep(random.uniform(0.04, 0.10))
+    tab.run_cdp('Input.dispatchKeyEvent', type='keyUp', key='Enter', code='Enter',
+                windowsVirtualKeyCode=13, nativeVirtualKeyCode=13)
+
+
+def clear_field(tab):
+    """Ctrl+A 再 Delete，清掉输入框里可能残留的内容"""
+    tab.run_cdp('Input.dispatchKeyEvent', type='rawKeyDown', key='a', code='KeyA',
+                modifiers=2, windowsVirtualKeyCode=65, nativeVirtualKeyCode=65)
+    tab.run_cdp('Input.dispatchKeyEvent', type='keyUp', key='a', code='KeyA',
+                modifiers=2, windowsVirtualKeyCode=65, nativeVirtualKeyCode=65)
+    time.sleep(0.3)
+    tab.run_cdp('Input.dispatchKeyEvent', type='rawKeyDown', key='Delete', code='Delete',
+                windowsVirtualKeyCode=46, nativeVirtualKeyCode=46)
+    tab.run_cdp('Input.dispatchKeyEvent', type='keyUp', key='Delete', code='Delete',
+                windowsVirtualKeyCode=46, nativeVirtualKeyCode=46)
+    time.sleep(0.3)
+
+
+def open_side_menu(tab, hm):
+    """点左下角的「两个横杠」：限定左侧栏 + 视口下半部，取最靠下的那个"""
+    f = muse_frame(tab)
+    if not f:
+        return False
+    for sel in ('button,[role="button"],a', 'div,span'):
+        js = """
+        const vw = innerWidth, vh = innerHeight;
+        const cands = [];
+        document.querySelectorAll(%s).forEach(function(e){
+          const b = e.getBoundingClientRect();
+          if (b.width < 10 || b.height < 10 || b.width > 90 || b.height > 90) return;
+          if (b.left > vw * 0.16) return;
+          if (b.top < vh * 0.5) return;
+          cands.push({x: Math.round(b.x + b.width/2), y: Math.round(b.y + b.height/2),
+                      top: Math.round(b.top),
+                      l: (e.getAttribute('aria-label')||'').slice(0,26),
+                      t: (e.innerText||'').trim().slice(0,20)});
+        });
+        if (!cands.length) return 'none';
+        cands.sort(function(p, q){ return q.top - p.top; });
+        return JSON.stringify(cands.slice(0, 3));
+        """ % json.dumps(sel)
+        try:
+            r = f.run_js(js)
+        except Exception:
+            r = 'none'
+        log('    左下候选(%s): %s' % (sel[:14], r))
+        if r and r != 'none':
+            try:
+                cands = json.loads(r)
+            except Exception:
+                continue
+            if cands:
+                p = cands[0]
+                hm.click_xy(p['x'], p['y'])
+                log('    已点左下角按钮 @%s,%s (%s)' % (p['x'], p['y'], p.get('l') or p.get('t')))
+                return True
+    return False
+
+
+def enter_invite(tab, hm):
+    """左下角横杠 → Settings → 邀请码 → 填入 → Confirm"""
+    log('  --- 填邀请码 %s ---' % INVITE_CODE)
+    if not open_side_menu(tab, hm):
+        log('  没找到左下角菜单按钮')
+        return False
+    time.sleep(random.uniform(1.2, 2.0))
+    shot(tab, 'side-menu')
+    dump_ui(muse_frame(tab), 'side-menu')
+
+    if not _hit(tab, hm, 'settings|preferences|设置'):
+        log('  菜单里没有 Settings')
+        return False
+    time.sleep(random.uniform(2.0, 3.2))
+    shot(tab, 'settings')
+    dump_ui(muse_frame(tab), 'settings')
+
+    if not _hit(tab, hm, 'invite|invitation|referral|promo|邀请'):
+        log('  设置里没有邀请码入口')
+        return False
+    time.sleep(random.uniform(1.5, 2.5))
+    shot(tab, 'invite-panel')
+
+    f = muse_frame(tab)
+    inp = None
+    try:
+        r = f.run_js("""
+        const cands=[];
+        document.querySelectorAll('input[type="text"],input:not([type]),textarea').forEach(function(e){
+          const b=e.getBoundingClientRect();
+          if(b.width<60||b.height<16) return;
+          if(b.top<0||b.left<0||b.top>innerHeight||b.left>innerWidth) return;
+          cands.push({x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height/2),
+                      a:Math.round(b.width*b.height),
+                      ph:(e.getAttribute('placeholder')||'').slice(0,26)});
+        });
+        if(!cands.length) return 'none';
+        cands.sort(function(p,q){return q.a-p.a;});
+        return JSON.stringify(cands[0]);
+        """)
+        log('    邀请码输入框:', r)
+        if r and r != 'none':
+            inp = json.loads(r)
+    except Exception as e:
+        log('    找输入框异常 %s' % type(e).__name__)
+
+    if not inp:
+        log('  没找到邀请码输入框')
+        dump_ui(f, 'invite-nofield')
+        return False
+
+    hm.click_xy(inp['x'], inp['y'])
+    time.sleep(random.uniform(0.4, 0.7))
+    clear_field(tab)
+    hm.type(INVITE_CODE, fast=True)
+    try:
+        log('    框内值:', repr(f.run_js("return document.activeElement?document.activeElement.value:''")))
+    except Exception:
+        pass
+    time.sleep(random.uniform(0.4, 0.8))
+
+    if not _hit(tab, hm, 'confirm|apply|submit|save|redeem|确认|激活'):
+        log('  没有确认按钮，试回车')
+        press_enter(tab)
+    time.sleep(random.uniform(2.5, 4.0))
+    shot(tab, 'invite-done')
+    dump_ui(muse_frame(tab), 'invite-done')
+    _esc(tab, 2)
+    time.sleep(1.0)
+    return True
+
+
+def chat_box(f):
+    """找底部消息输入框：优先 placeholder 含 message 的、面积最大的"""
+    if not f:
+        return None
+    try:
+        r = f.run_js("""
+        const cands=[];
+        document.querySelectorAll('textarea,input[type="text"],[contenteditable="true"]').forEach(function(e){
+          const b=e.getBoundingClientRect();
+          if(b.width<150||b.height<18) return;
+          if(b.top < innerHeight*0.45) return;
+          if(b.top<0||b.left<0||b.left>innerWidth) return;
+          const ph=((e.getAttribute('placeholder')||'')+' '+(e.getAttribute('aria-label')||'')).toLowerCase();
+          let score=b.width*b.height;
+          if(ph.indexOf('message')>=0) score*=3;
+          cands.push({x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height/2),
+                      score:score, ph:ph.trim().slice(0,28)});
+        });
+        if(!cands.length) return 'none';
+        cands.sort(function(p,q){return q.score-p.score;});
+        return JSON.stringify(cands[0]);
+        """)
+    except Exception:
+        return None
+    if not r or r == 'none':
+        return None
+    try:
+        return json.loads(r)
+    except Exception:
+        return None
+
+
+def chat_with_muse(tab, hm):
+    """用英语跟 Muse 聊三轮，每轮等它回完再发下一句"""
+    log('  --- 英语对话 ---')
+    sent = 0
+    for i, line in enumerate(CHAT_LINES, 1):
+        time.sleep(random.uniform(1.5, 2.5))
+        f = muse_frame(tab)
+        box = chat_box(f)
+        if not box:
+            log('  第%d轮 没找到消息框' % i)
+            shot(tab, 'chat-nobox')
+            dump_ui(f, 'chat-nobox')
+            break
+        hm.click_xy(box['x'], box['y'])
+        time.sleep(random.uniform(0.4, 0.8))
+        before = fbody(f)
+        hm.type(line, fast=False)
+        time.sleep(random.uniform(0.5, 1.0))
+        shot(tab, 'chat-%d-typed' % i)
+        press_enter(tab)
+        sent += 1
+        log('  第%d轮 已发送: %s' % (i, line))
+        for _ in range(10):
+            time.sleep(3)
+            f = muse_frame(tab) or f
+            b = fbody(f)
+            if len(b) > len(before) + 20 and 'Message' in b:
+                break
+        shot(tab, 'chat-%d-reply' % i)
+        log('  第%d轮 页面尾部: %s' % (i, fbody(f)[-110:]))
+    log('  对话完成，共发送 %d 条' % sent)
+
+
+def post_login(tab, hm):
+    """进应用后的收尾：填邀请码 + 聊几句"""
+    log('  ===== 登录后处理：邀请码 / 英语对话 =====')
+    time.sleep(random.uniform(4, 6))
+    f = muse_frame(tab)
+    if not f:
+        log('  登录后拿不到 frame，跳过收尾')
+        return
+    shot(tab, 'app-loaded')
+    dump_ui(f, 'app-loaded')
+    try:
+        enter_invite(tab, hm)
+    except Exception as e:
+        log('  邀请码流程异常 %s %s' % (type(e).__name__, e))
+        shot(tab, 'invite-err')
+    try:
+        _esc(tab, 1)
+        time.sleep(1.2)
+        chat_with_muse(tab, hm)
+    except Exception as e:
+        log('  对话流程异常 %s %s' % (type(e).__name__, e))
+        shot(tab, 'chat-err')
+    shot(tab, 'final-app')
+
+
 # ============================ 主流程 ============================
 def main():
     reset_artifacts()
@@ -835,8 +1150,9 @@ def main():
     # 直接落到应用界面（已登录状态，Meta 跳过中间确认页）
     if ('Show in library' in b2 or 'side chats' in b2
             or 'Chats' in b2 or 'Hey ' in b2):
-        log('RESULT: OK 已进入 Muse 应用（直达）')
         shot(tab, 'app')
+        post_login(tab, hm)
+        log('RESULT: OK 已进入 Muse 应用（直达）')
         return 0
 
     if 'Continue with your Meta' in b2:
@@ -899,8 +1215,9 @@ def main():
         b = fbody(f2)
         log('  引导页后:', b[:100])
         if 'Chats' in b or 'Hey ' in b or 'Message' in b:
-            log('RESULT: OK 已进入 Muse 应用')
             shot(tab, 'app')
+            post_login(tab, hm)
+            log('RESULT: OK 已进入 Muse 应用')
             return 0
         log('RESULT: OK_APP 账号可用（停在 Muse 引导/加载页）:', b[:90])
         shot(tab, 'muse-partial')
@@ -919,8 +1236,9 @@ def main():
             time.sleep(3)
             b = fbody(muse_frame(tab) or f2)
             if 'Chats' in b or 'Message' in b or 'Get started' in b:
-                log('RESULT: OK 已进入应用')
                 shot(tab, 'app')
+                post_login(tab, hm)
+                log('RESULT: OK 已进入应用')
                 return 0
         try:
             f3 = muse_frame(tab)
@@ -932,6 +1250,7 @@ def main():
             pass
         b = fbody(muse_frame(tab) or f2)
         if 'Chats' in b or 'Message' in b:
+            post_login(tab, hm)
             log('RESULT: OK 已进入应用')
             return 0
         log('RESULT: PARTIAL OIDC 成功但未确认进应用')
