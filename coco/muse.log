@@ -1,35 +1,26 @@
 [   0.0s] ===== Muse 注册（Actions）=====
 [   0.0s] 邮箱: g1sdfsvd3@outlook.com | 入口: direct | 节点: -
-[   0.0s] 本次姓名: Jason Lopez | 生日: June 13 2000
-[   0.5s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
+[   0.0s] 本次姓名: Daniel Wheeler | 生日: June 13 2000
+[   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
 [  12.3s] 打开直连入口1: https://muse.ai/
-[  22.4s]     [截图] shots\01-open-1.png
-[  23.7s]   入口1 命中输入框
-[  23.7s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
-[  23.8s]     [截图] shots\02-landing.png
-[  28.4s]   第1次 值='g1sdfsvd3@outlook.com' Continue=enabled
-[  28.5s]     [截图] shots\03-email-filled.png
-[  32.2s]   邮件基线 283
-[  32.9s]   Continue 已点击 06:09:07
-[  34.9s]   验证码页就绪
-[  35.0s]     [截图] shots\04-code-page.png
-[  80.1s]   邮件到达 | Confirm your email for your new Meta account | ['477846']
-[  80.3s]   验证码 477846
-[  83.3s]   码值 '477846'
-[  84.6s]   下一步: What’s your birthday? | This information won’t be public. Why do I need to provide my birt
-[  84.6s]     [截图] shots\05-after-code.png
-[  84.7s]   生日页
-[  86.5s]     Month 展开 option 数=12
-[  87.0s]     Month -> ok
-[  88.6s]     Day 展开 option 数=30
-[  89.1s]     Day -> ok
-[  90.7s]     Year 展开 option 数=150
-[  91.4s]     Year -> ok
-[  91.4s]     生日回读: ['June', '13', '2000']
-[  91.5s]     [截图] shots\06-birthday-filled.png
-[  92.1s]   已点 Confirm（生日）
-[  99.2s]   提交后: Confirm your age | Choose a secure way to confirm your age. Learn more | Upload ID photosUse a credit card | Y
-[  99.2s]     [截图] shots\07-after-confirm.png
-[  99.3s] RESULT: UNKNOWN 末态: Confirm your age | Choose a secure way to confirm your age. Learn more | Upload ID photosUse a credit card | You can als
-[  99.3s]     [截图] shots\08-final.png
-[  99.3s] EXIT 4
+[  22.9s]     [截图] shots\01-open-1.png
+[  24.2s]   入口1 命中输入框
+[  24.2s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
+[  24.3s]     [截图] shots\02-landing.png
+[  28.7s]   第1次 值='g1sdfsvd3@outlook.com' Continue=enabled
+[  28.8s]     [截图] shots\03-email-filled.png
+[  32.5s]   邮件基线 284
+[  33.3s]   Continue 已点击 06:11:57
+[  35.3s]   验证码页就绪
+[  35.3s]     [截图] shots\04-code-page.png
+[  50.3s]   邮件到达 | Use code 115517 to log in | ['115517']
+[  50.6s]   验证码 115517
+[  53.6s]   码值 '115517'
+[  54.8s]   下一步: Continue with your Meta Account | We found a Meta Account associated with your info. You c
+[  54.9s]     [截图] shots\05-after-code.png
+[  55.7s]   提交后: Continue with your Meta Account | We found a Meta Account associated with your info. You can use Muse with you
+[  55.8s]     [截图] shots\06-after-confirm.png
+[  56.5s]   再点 Continue
+[  65.5s] RESULT: UNKNOWN 末态: Confirm your age | Choose a secure way to confirm your age. Learn more | Upload ID photosUse a credit card | You can als
+[  65.5s]     [截图] shots\07-final.png
+[  65.5s] EXIT 4
