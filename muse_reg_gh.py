@@ -827,23 +827,56 @@ def main():
     if 'Get started with Muse' in b2 or 'Your personal AI agent' in b2:
         log('  已进入 Muse 引导页')
         shot(tab, 'muse-getstarted')
-        try:
-            hm.click_ele(f2.ele('xpath://button[normalize-space()="Continue"]', timeout=6))
-            log('  引导页 Continue')
-        except Exception as e:
-            log('  引导页 Continue 未找到', type(e).__name__)
-        for _ in range(18):
-            time.sleep(2)
-            f2 = muse_frame(tab) or f2
-            b = fbody(f2)
-            if 'Chats' in b or 'Setting up' in b or 'Hey ' in b:
+        entered = False
+        for attempt in range(3):
+            # 只点「可见」的 Continue，避开页面上隐藏的同名按钮
+            pos = None
+            try:
+                pos = f2.run_js("""
+                const bs=[...document.querySelectorAll('button,[role="button"]')]
+                  .filter(function(e){
+                    const t=(e.innerText||'').trim();
+                    const b=e.getBoundingClientRect();
+                    return t==='Continue' && b.width>40 && b.height>20;
+                  });
+                if(!bs.length) return 'none';
+                const el=bs[bs.length-1];
+                const b=el.getBoundingClientRect();
+                el.click();
+                return Math.round(b.x+b.width/2)+','+Math.round(b.y+b.height/2);
+                """)
+                log('  引导页 Continue(第%d次): %s' % (attempt + 1, pos))
+            except Exception as e:
+                log('  引导页点击异常', type(e).__name__)
+            # 如果 JS 点击没生效，补一次真实鼠标点击
+            if pos and pos != 'none':
+                try:
+                    cx, cy = [int(float(v)) for v in pos.split(',')]
+                    time.sleep(1.0)
+                    hm.click_xy(cx, cy)
+                except Exception:
+                    pass
+            for _ in range(22):
+                time.sleep(2)
+                f2 = muse_frame(tab) or f2
+                b = fbody(f2)
+                if ('Get started with Muse' not in b
+                        and 'Your personal AI agent' not in b):
+                    entered = True
+                    break
+                if 'Chats' in b or 'Setting up' in b or 'Hey ' in b:
+                    entered = True
+                    break
+            if entered:
                 break
+        f2 = muse_frame(tab) or f2
         b = fbody(f2)
+        log('  引导页后:', b[:100])
         if 'Chats' in b or 'Hey ' in b or 'Message' in b:
             log('RESULT: OK 已进入 Muse 应用')
             shot(tab, 'app')
             return 0
-        log('RESULT: OK_APP 已在 Muse（引导页/加载中）:', b[:90])
+        log('RESULT: OK_APP 账号可用（停在 Muse 引导/加载页）:', b[:90])
         shot(tab, 'muse-partial')
         return 0
 
