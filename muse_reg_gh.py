@@ -129,6 +129,24 @@ def log(*a):
 _shot_no = [0]
 
 
+def reset_artifacts():
+    """每轮清掉上一轮的截图和日志，仓库里只保留本次运行的证据"""
+    try:
+        os.makedirs(SHOT_DIR, exist_ok=True)
+        for f in os.listdir(SHOT_DIR):
+            if f.lower().endswith(('.png', '.jpg')):
+                os.remove(os.path.join(SHOT_DIR, f))
+    except Exception:
+        pass
+    try:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        p = os.path.join(LOG_DIR, 'muse.log')
+        if os.path.exists(p):
+            os.remove(p)
+    except Exception:
+        pass
+
+
 def shot(tab, name):
     try:
         os.makedirs(SHOT_DIR, exist_ok=True)
@@ -603,6 +621,7 @@ def fill_name(f, hm):
 
 # ============================ 主流程 ============================
 def main():
+    reset_artifacts()
     if not TARGET_EMAIL:
         log('缺少 TARGET_EMAIL，退出'); return 2
     if not MAIL_USER or not MAIL_PASS:
