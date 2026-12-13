@@ -789,6 +789,30 @@ def main():
         f2 = muse_frame(tab) or f2
         b2 = fbody(f2)
 
+    # 已有账号被识别 → Muse 引导页，再点一次 Continue 就进主界面
+    if 'Get started with Muse' in b2 or 'Your personal AI agent' in b2:
+        log('  已进入 Muse 引导页')
+        shot(tab, 'muse-getstarted')
+        try:
+            hm.click_ele(f2.ele('xpath://button[normalize-space()="Continue"]', timeout=6))
+            log('  引导页 Continue')
+        except Exception as e:
+            log('  引导页 Continue 未找到', type(e).__name__)
+        for _ in range(18):
+            time.sleep(2)
+            f2 = muse_frame(tab) or f2
+            b = fbody(f2)
+            if 'Chats' in b or 'Setting up' in b or 'Hey ' in b:
+                break
+        b = fbody(f2)
+        if 'Chats' in b or 'Hey ' in b or 'Message' in b:
+            log('RESULT: OK 已进入 Muse 应用')
+            shot(tab, 'app')
+            return 0
+        log('RESULT: OK_APP 已在 Muse（引导页/加载中）:', b[:90])
+        shot(tab, 'muse-partial')
+        return 0
+
     if 'Sorry, something went wrong' in b2:
         log('  OIDC 报错页（成功态）')
         shot(tab, 'oidc-error')
