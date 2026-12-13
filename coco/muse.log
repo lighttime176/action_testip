@@ -88,3 +88,20 @@
 [  60.4s] RESULT: UNKNOWN 末态: Get started with Muse | Your personal AI agent | Hand off tasks, from sorting your inbox to booking a reservation. Muse 
 [  60.4s]     [截图] shots\07-final.png
 [  60.4s] EXIT 4
+[   0.0s] ===== Muse 注册（Actions）=====
+[   0.0s] 邮箱: g1mcvzaa3@outlook.com | 入口: direct | 节点: -
+[   0.0s] 本次姓名: Jack Gibson | 生日: June 13 2000
+[   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
+[   9.0s] 打开直连入口1: https://muse.ai/
+[  19.7s]     [截图] shots\01-open-1.png
+[  20.9s]   入口1 命中输入框
+[  21.0s]   页面: Download apps | Muse, AI that gets it done for you | Muse, A
+[  21.0s]     [截图] shots\02-landing.png
+[  25.6s]   第1次 值='g1mcvzaa3@outlook.com' Continue=enabled
+[  25.6s]     [截图] shots\03-email-filled.png
+[  28.7s]   邮件基线 272
+[  29.2s]   Continue 已点击 05:23:04
+[  31.2s]   验证码页就绪
+[  31.3s]     [截图] shots\04-code-page.png
+[  61.9s] EXCEPTION abort command: SEARCH => socket error: EOF
+[  61.9s] EXIT 4
