@@ -13,10 +13,12 @@ muse 页面在代理的 iframe 里，所有元素操作都要先拿到 muse 那�
 
 环境变量：
   TARGET_EMAIL   要注册的邮箱
-  MAIL_USER      收码邮箱（163）
-  MAIL_PASS      163 IMAP 授权码
+  MAIL_API       收码接口，默认自建 Outlook 邮件 API（outlook.176468.xyz）
+  MAIL_KEY       收码接口 API Key（走 GitHub Secrets，别写进仓库）
   ENTRY          固定 proxy（本文件默认值），保留变量仅为兼容
   COUNTRY        代理节点 tw(默认) | hk | jp | sg | us
+
+收码同样走自建 Outlook 邮件 API（mail_outlook.py），不再走 163 转发 + IMAP。
 
 退出码：0 成功 / 1 被拒·风控 / 2 无验证码 / 3 Continue 不亮 / 4 环境问题
 """
@@ -26,9 +28,8 @@ import sys
 import json
 import time
 import random
-import email
-import imaplib
-from email.header import decode_header
+
+from mail_outlook import MailReader
 
 # Windows runner 控制台默认 cp1252，中文日志会抛 UnicodeEncodeError，强制 utf-8
 for _s in (sys.stdout, sys.stderr):
@@ -39,9 +40,8 @@ for _s in (sys.stdout, sys.stderr):
 
 # ============================ 配置 ============================
 TARGET_EMAIL = os.environ.get('TARGET_EMAIL', '').strip()
-MAIL_USER = os.environ.get('MAIL_USER', '').strip()
-MAIL_PASS = os.environ.get('MAIL_PASS', '').strip()
-MAIL_HOST = 'imap.163.com'
+MAIL_API = os.environ.get('MAIL_API', '').strip()
+MAIL_KEY = os.environ.get('MAIL_KEY', '').strip()
 
 ENTRY = os.environ.get('ENTRY', 'proxy').strip() or 'proxy'   # 本文件固定 proxy
 COUNTRY = (os.environ.get('COUNTRY') or 'tw').strip()          # 台湾节点历史成功率最高
@@ -177,124 +177,31 @@ def shot(tab, name):
 
 
 # ============================ 邮箱 ============================
-def _dec(s):
-    if not s:
-        return ''
-    out = ''
-    for txt, enc in decode_header(s):
-        out += txt.decode(enc or 'utf-8', 'ignore') if isinstance(txt, bytes) else txt
-    return out
-
-
-def _body(msg):
-    if msg.is_multipart():
-        chunks = []
-        for part in msg.walk():
-            if part.get_content_type() in ('text/plain', 'text/html'):
-                try:
-                    chunks.append(part.get_payload(decode=True).decode(
-                        part.get_content_charset() or 'utf-8', 'ignore'))
-                except Exception:
-                    pass
-        return '\n'.join(chunks)
-    try:
-        return msg.get_payload(decode=True).decode(msg.get_content_charset() or 'utf-8', 'ignore')
-    except Exception:
-        return ''
-
-
 class Mail:
-    """163 收码：必须上报客户端 ID，否则 SELECT 报 Unsafe Login"""
+    """收码：自建 Outlook 邮件 API（替代 163 IMAP）
 
-    def connect(self, tries=3):
-        """163 会因频率过高直接断连，这里带重试"""
-        last = None
-        for i in range(tries):
-            try:
-                imaplib.Commands['ID'] = ('NONAUTH', 'AUTH', 'SELECTED')
-                m = imaplib.IMAP4_SSL(MAIL_HOST, 993)
-                m.login(MAIL_USER, MAIL_PASS)
-                args = ('name', 'muse-reg', 'version', '1.0.0', 'vendor', 'gh', 'contact', MAIL_USER)
-                m._simple_command('ID', '("' + '" "'.join(args) + '")')
-                return m
-            except Exception as e:
-                last = e
-                log('  IMAP 连接失败(第%d次): %s' % (i + 1, type(e).__name__))
-                time.sleep(3 + i * 2)
-        raise last
+    以前 Outlook 自动转发到 163 再走 IMAP，转发延迟十几分钟甚至丢信；
+    现在直接调 API 读主邮箱，邮件到达当轮就能取到。
+    别名 -> 主邮箱映射表在 mail_outlook.ALIAS_TO_MAIN。
+    """
+
+    def __init__(self):
+        if not MAIL_KEY:
+            raise RuntimeError('MAIL_KEY 未设置（GitHub Secrets）')
+        self.r = MailReader(TARGET_EMAIL, log=log)
+        log('  [mail] 收码走 API | 别名=%s -> 主邮箱=%s' % (self.r.alias, self.r.box))
+        if self.r.box == self.r.alias:
+            log('  [mail] 注意：该邮箱不在 ALIAS_TO_MAIN 里，按主邮箱直接查')
 
     def base_seq(self):
-        m = self.connect()
-        try:
-            m.select('INBOX', readonly=True)
-            _, d = m.search(None, 'ALL')
-            return len(d[0].split())
-        finally:
-            try:
-                m.logout()
-            except Exception:
-                pass
+        """记下当前已有邮件 id，之后只认新到的，避免拿到旧码"""
+        seen = self.r.baseline()
+        if not seen:
+            raise RuntimeError('邮件基线为空，API 拿不到该主邮箱的邮件')
+        return seen
 
     def wait_code(self, addr, base, secs):
-        """轮询新邮件；断连自动重连，已处理的序号不会重复读"""
-        local = addr.split('@')[0].lower()
-        seen, code = set(), None
-        m, reconnects = None, 0
-        t0, next_poll = time.time(), 0
-        try:
-            while time.time() - t0 < secs:
-                if m is None:
-                    try:
-                        m = self.connect(2)
-                        m.select('INBOX', readonly=True)
-                    except Exception:
-                        m = None
-                        time.sleep(4)
-                        continue
-                if time.time() < next_poll:
-                    time.sleep(1)
-                    continue
-                next_poll = time.time() + 5
-                try:
-                    _, d = m.search(None, 'ALL')
-                    seqs = d[0].split()
-                    for s in seqs[base:]:
-                        k = s.decode()
-                        if k in seen:
-                            continue
-                        seen.add(k)
-                        try:
-                            _, md = m.fetch(s, '(RFC822)')
-                            msg = email.message_from_bytes(md[0][1])
-                            to = _dec(msg.get('To')).lower()
-                            if local not in to:
-                                continue
-                            plain = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', _body(msg)))
-                            codes = re.findall(r'\b(\d{6})\b', plain)
-                            log('  邮件到达 |', _dec(msg.get('Subject'))[:46], '|', codes[:1])
-                            if codes:
-                                return codes[-1]
-                        except Exception:
-                            continue
-                except Exception as e:
-                    reconnects += 1
-                    log('  IMAP 中断(%s)，第%d次重连' % (type(e).__name__, reconnects))
-                    try:
-                        m.logout()
-                    except Exception:
-                        pass
-                    m = None
-                    if reconnects > 8:
-                        log('  重连次数过多，放弃')
-                        break
-                    time.sleep(3)
-        finally:
-            try:
-                if m:
-                    m.logout()
-            except Exception:
-                pass
-        return code
+        return self.r.wait_code(base, timeout=secs)
 
 
 # ============================ 拟人动作 ============================
@@ -1355,8 +1262,8 @@ def main():
     reset_artifacts()
     if not TARGET_EMAIL:
         log('缺少 TARGET_EMAIL，退出'); return 2
-    if not MAIL_USER or not MAIL_PASS:
-        log('缺少 MAIL_USER / MAIL_PASS（GitHub Secrets），退出'); return 2
+    if not MAIL_KEY:
+        log('缺少 MAIL_KEY（GitHub Secrets），退出'); return 2
 
     global FIRST, LAST
     FIRST, LAST = random.choice(FIRST_POOL), random.choice(LAST_POOL)
@@ -1456,12 +1363,12 @@ def main():
         return 3
     shot(tab, 'email-filled')
 
-    mail = Mail()
     try:
+        mail = Mail()
         base = mail.base_seq()
-        log('  邮件基线 %d' % base)
+        log('  邮件基线 %d 封' % len(base))
     except Exception as e:
-        log('  收码邮箱登录失败:', type(e).__name__, e); return 2
+        log('  收码邮箱初始化失败:', type(e).__name__, e); return 2
 
     try:
         btn = f.ele('xpath://button[normalize-space()="Continue"]', timeout=5)
@@ -1497,8 +1404,8 @@ def main():
         code = mail.wait_code(TARGET_EMAIL, base, RESEND_WAIT)
     if not code:
         log('RESULT: FAIL 注册失败：没有收到验证码（等待 %ds）' % CODE_WAIT)
-        log('  Meta 已发送，但 %s 的邮件没进 163 收件箱' % TARGET_EMAIL)
-        log('  排查：确认该 Outlook 邮箱已设置转发到 luo1764682172@163.com')
+        log('  Meta 已发送，但 API 没拉到 %s 的邮件' % TARGET_EMAIL)
+        log('  排查：该别名是否已加进 mail_outlook.ALIAS_TO_MAIN，主邮箱是否在后台授权')
         shot(tab, 'no-code')
         return 2
     log('  验证码', code)
