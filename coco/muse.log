@@ -1,30 +1,25 @@
 [   0.0s] ===== Muse 注册（Actions）=====
-[   0.0s] 邮箱: f1fghgh55@outlook.com | 入口: proxy | 节点: tw
-[   0.0s] 本次姓名: Jeremy Johnson | 生日: June 13 2000
-[   0.3s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[   5.7s] 打开代理页: https://shifter.io/cn/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F&country=tw
-[  17.8s]     [截图] shots\01-open.png
-[  19.3s]   验证码坐标 {'x': 494, 'y': 422}
-[  48.0s]     [截图] shots\02-proxy-captcha.png
-[  52.2s]   代理就绪（4s）
-[  52.2s]   代理已装载 muse: Log in | Muse, AI that gets it done for you | Muse, AI thatg
-[  52.3s]   页面: Log in | Muse, AI that gets it done for you | Muse, AI thatg
-[  52.4s]     [截图] shots\03-landing.png
-[  56.9s]   第1次 值='f1fghgh55@outlook.com' Continue=enabled
-[  57.0s]     [截图] shots\04-email-filled.png
-[  57.0s]   [mail] 收码走 API | 别名=f1fghgh55@outlook.com -> 主邮箱=cornerluossc@outlook.com
-[  57.9s]   邮件基线 15 封
-[  58.5s]   Continue 已点击 01:18:42
-[  60.5s]   验证码页就绪
-[  60.6s]     [截图] shots\05-code-page.png
-[  60.6s]     [mail] 开始等码 邮箱=f1fghgh55@outlook.com 主邮箱=cornerluossc@outlook.com 基线=15
-[  66.6s]     [mail] 收到码 001395（6s）| Confirm your email for your new Meta account
-[  66.6s]   验证码 001395
-[  69.5s]   码值 '001395'
-[  89.0s]   下一步: Enter your code to sign up | To confirm your account, enter the 6-digit code we sent to f1
-[  89.1s]     [截图] shots\06-after-code.png
-[  90.1s]   提交后: Enter your code to sign up | To confirm your account, enter the 6-digit code we sent to f1fghgh55@outlook.com.
-[  90.2s]     [截图] shots\07-after-confirm.png
-[  90.2s] RESULT: UNKNOWN 末态: Enter your code to sign up | To confirm your account, enter the 6-digit code we sent to f1fghgh55@outlook.com. Resend co
-[  90.3s]     [截图] shots\08-final.png
-[  90.3s] EXIT 4
+[   0.0s] 邮箱: g1sdfsvd3@outlook.com | 入口: proxy | 节点: tw
+[   0.0s] 本次姓名: Peter Wright | 生日: June 13 2000
+[   0.5s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
+[   7.6s] 打开代理页: https://shifter.io/cn/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F&country=tw
+[  18.7s]     [截图] shots\01-open.png
+[  20.0s]   验证码坐标 {'x': 494, 'y': 422}
+[ 237.8s]     [截图] shots\02-proxy-captcha.png
+[ 333.9s]   代理第1次未就绪（96s）页面: 网页代理 | 网站地址 | 台湾 | 结束会话 | 准备就绪，可以浏览 | Session storage unavailable关闭 | 输入一个网站地址以开始浏览 | 在上方地
+[ 334.0s]     [截图] shots\03-proxy-retry-1.png
+[ 334.1s]   已刷新代理页，重试
+[ 341.1s]   验证码坐标 {'x': 494, 'y': 422}
+[ 655.0s]   代理第2次未就绪（96s）页面: 网页代理 | 网站地址 | 台湾 | 结束会话 | 准备就绪，可以浏览 | Session storage unavailable关闭 | 输入一个网站地址以开始浏览 | 在上方地
+[ 655.1s]     [截图] shots\04-proxy-retry-2.png
+[ 655.1s]   已刷新代理页，重试
+[ 662.1s]   验证码坐标 {'x': 494, 'y': 422}
+[ 976.3s]   代理第3次未就绪（96s）页面: 网页代理 | 网站地址 | 台湾 | 结束会话 | 准备就绪，可以浏览 | Session storage unavailable关闭 | 输入一个网站地址以开始浏览 | 在上方地
+[ 976.4s]     [截图] shots\05-proxy-retry-3.png
+[ 986.4s] RESULT: NO_PAGE 代理没把 muse 加载出来（shifter 隧道超时/白屏）
+[ 986.4s]   代理节点 tw；可换 COUNTRY=hk/jp/sg/us 再试
+[ 986.4s]   [proxy-fail] URL=https://shifter.io/cn/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F&country=tw
+[ 986.4s]   [proxy-fail] TITLE=使用 Shifter Web Proxy 浏览
+[ 986.4s]   [proxy-fail] 没有可用 frame
+[ 986.5s]     [截图] shots\06-proxy-fail.png
+[ 986.5s] EXIT 4
