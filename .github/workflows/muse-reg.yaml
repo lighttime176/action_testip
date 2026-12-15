@@ -17,12 +17,10 @@ jobs:
     env:
       TZ: Asia/Shanghai
       TARGET_EMAIL: ${{ inputs.email }}
-      MAIL_USER: ${{ secrets.MAIL_USER }}
-      MAIL_PASS: ${{ secrets.MAIL_PASS }}
+      MAIL_API: 'https://outlook.176468.xyz/api/external/emails'
+      MAIL_KEY: ${{ secrets.MAIL_KEY }}
       ENTRY: direct        # direct=直连 muse.ai；proxy=走 shifter 代理
       COUNTRY: hk
-      PYTHONUTF8: '1'
-      PYTHONIOENCODING: utf-8
 
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +36,7 @@ jobs:
         run: |
           echo "EMAIL=$env:TARGET_EMAIL"
           echo "ENTRY=$env:ENTRY"
-          echo "MAIL_USER_SET=$([bool]$env:MAIL_USER)"
+          echo "MAIL_KEY_SET=$([bool]$env:MAIL_KEY)"
 
       - name: Run muse register
         run: python muse_reg_gh.py
@@ -57,4 +55,3 @@ jobs:
         with:
             github_token: ${{ secrets.TOKEN }}
             branch: main
-
