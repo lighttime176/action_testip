@@ -28,8 +28,8 @@ jobs:
     env:
       TZ: Asia/Shanghai
       TARGET_EMAIL: ${{ inputs.email }}
-      MAIL_USER: ${{ secrets.MAIL_USER }}
-      MAIL_PASS: ${{ secrets.MAIL_PASS }}
+      MAIL_API: 'https://outlook.176468.xyz/api/external/emails'
+      MAIL_KEY: ${{ secrets.MAIL_KEY }}
       ENTRY: proxy          # 本 workflow 固定走 shifter 网页代理
       COUNTRY: ${{ inputs.country }}
       PYTHONUTF8: '1'
@@ -50,7 +50,7 @@ jobs:
           echo "EMAIL=$env:TARGET_EMAIL"
           echo "ENTRY=$env:ENTRY"
           echo "COUNTRY=$env:COUNTRY"
-          echo "MAIL_USER_SET=$([bool]$env:MAIL_USER)"
+          echo "MAIL_KEY_SET=$([bool]$env:MAIL_KEY)"
 
       - name: Run muse register via web proxy
         run: python muse_reg_proxy.py
