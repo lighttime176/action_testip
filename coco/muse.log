@@ -1,25 +1,25 @@
 [   0.0s] ===== Muse 注册（Actions）=====
-[   0.0s] 邮箱: h1vcbca333@outlook.com | 入口: proxy | 节点: tw
-[   0.0s] 本次姓名: Jeremy Graham | 生日: June 13 2000
-[   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[   7.2s] 打开代理页: https://shifter.io/cn/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F&country=tw
-[  19.8s]     [截图] shots\01-open.png
-[  20.8s]   验证码坐标 {'x': 494, 'y': 422}
-[ 239.1s]     [截图] shots\02-proxy-captcha.png
-[ 335.3s]   代理第1次未就绪（96s）页面: 网页代理 | 网站地址 | 台湾 | 结束会话 | 准备就绪，可以浏览 | Session storage unavailable关闭 | 输入一个网站地址以开始浏览 | 在上方地
-[ 335.5s]     [截图] shots\03-proxy-retry-1.png
-[ 335.5s]   已刷新代理页，重试
-[ 342.5s]   验证码坐标 {'x': 494, 'y': 422}
-[ 656.5s]   代理第2次未就绪（96s）页面: 网页代理 | 网站地址 | 台湾 | 结束会话 | 准备就绪，可以浏览 | Session storage unavailable关闭 | 输入一个网站地址以开始浏览 | 在上方地
-[ 656.6s]     [截图] shots\04-proxy-retry-2.png
-[ 656.6s]   已刷新代理页，重试
-[ 663.6s]   验证码坐标 {'x': 494, 'y': 422}
-[ 977.7s]   代理第3次未就绪（96s）页面: 网页代理 | 网站地址 | 台湾 | 结束会话 | 准备就绪，可以浏览 | Session storage unavailable关闭 | 输入一个网站地址以开始浏览 | 在上方地
-[ 977.9s]     [截图] shots\05-proxy-retry-3.png
-[ 987.9s] RESULT: NO_PAGE 代理没把 muse 加载出来（shifter 隧道超时/白屏）
-[ 987.9s]   代理节点 tw；可换 COUNTRY=hk/jp/sg/us 再试
-[ 987.9s]   [proxy-fail] URL=https://shifter.io/cn/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F&country=tw
-[ 987.9s]   [proxy-fail] TITLE=使用 Shifter Web Proxy 浏览
-[ 987.9s]   [proxy-fail] 没有可用 frame
-[ 988.0s]     [截图] shots\06-proxy-fail.png
-[ 988.0s] EXIT 4
+[   0.0s] 邮箱: h1vcbca333@outlook.com | 入口: proxy | 节点: hk
+[   0.0s] 本次姓名: Nathan Willis | 生日: June 13 2000
+[   0.5s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
+[  26.1s] 打开代理页: https://shifter.io/cn/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F&country=hk
+[  40.0s]     [截图] shots\01-open.png
+[  41.0s]   验证码坐标 {'x': 494, 'y': 422}
+[ 259.3s]     [截图] shots\02-proxy-captcha.png
+[ 355.5s]   代理第1次未就绪（96s）页面: 网页代理 | 网站地址 | 香港 | 结束会话 | 准备就绪，可以浏览 | Session storage unavailable关闭 | 输入一个网站地址以开始浏览 | 在上方地
+[ 355.7s]     [截图] shots\03-proxy-retry-1.png
+[ 355.7s]   已刷新代理页，重试
+[ 362.7s]   验证码坐标 {'x': 494, 'y': 422}
+[ 676.7s]   代理第2次未就绪（96s）页面: 网页代理 | 网站地址 | 香港 | 结束会话 | 准备就绪，可以浏览 | Session storage unavailable关闭 | 输入一个网站地址以开始浏览 | 在上方地
+[ 676.8s]     [截图] shots\04-proxy-retry-2.png
+[ 676.9s]   已刷新代理页，重试
+[ 683.9s]   验证码坐标 {'x': 494, 'y': 422}
+[ 998.0s]   代理第3次未就绪（96s）页面: 网页代理 | 网站地址 | 香港 | 结束会话 | 准备就绪，可以浏览 | Session storage unavailable关闭 | 输入一个网站地址以开始浏览 | 在上方地
+[ 998.1s]     [截图] shots\05-proxy-retry-3.png
+[1008.1s] RESULT: NO_PAGE 代理没把 muse 加载出来（shifter 隧道超时/白屏）
+[1008.1s]   代理节点 hk；可换 COUNTRY=hk/jp/sg/us 再试
+[1008.1s]   [proxy-fail] URL=https://shifter.io/cn/web-proxy/browse?url=https%3A%2F%2Fmuse.ai%2F&country=hk
+[1008.1s]   [proxy-fail] TITLE=使用 Shifter Web Proxy 浏览
+[1008.1s]   [proxy-fail] 没有可用 frame
+[1008.2s]     [截图] shots\06-proxy-fail.png
+[1008.2s] EXIT 4
