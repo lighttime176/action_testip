@@ -1,0 +1,21 @@
+[   0.0s] ===== Muse 注册状态检测（Actions 直连，不输码）=====
+[   0.0s] 待测邮箱(1): d1nhnmm555@outlook.com
+[   1.0s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
+[  18.6s] 
+[  18.6s] ---------- [1/1] d1nhnmm555@outlook.com ----------
+[  18.6s] ===== 检测 d1nhnmm555@outlook.com | 别名=d1nhnmm555@outlook.com -> 主邮箱=cornerluossd@outlook.com =====
+[  21.7s]   打开直连入口1: https://muse.ai/
+[  32.0s]   入口1 命中输入框
+[  32.0s]   页面: Download apps | A promotion for the desktop app is open. It offers a d
+[  36.2s]   第1次 值='d1nhnmm555@outlook.com' Continue=enabled
+[  37.2s]   邮件基线 15 封
+[  37.9s]   Continue 已点击 09:59:15
+[  39.9s]   验证码页就绪（只等邮件，不输入验证码）
+[  39.9s]   [mail] 开始等邮件 别名=d1nhnmm555@outlook.com 主邮箱=cornerluossd@outlook.com 基线=15 超时=120s
+[  45.8s]   [mail] 收到 Meta 邮件 6s | Use code 320876 to log in | 发件人=notification@email.meta.com | 正文含目标地址=True
+[  45.8s]   [mail] 分类=REGISTERED | 验证码=320876（不输入）
+[  45.8s]   RESULT: REGISTERED | Use code 320876 to log in | notification@email.meta.com | 2026-12-18T09:59:21Z
+[  46.9s] 
+[  46.9s] ===== 汇总 =====
+[  46.9s] d1nhnmm555@outlook.com           REGISTERED             Use code 320876 to log in
+[  46.9s] 统计: 已注册=1
