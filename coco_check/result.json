@@ -1,17 +1,17 @@
 {
-  "time": "2026-12-18 09:59:24",
+  "time": "2026-12-18 10:01:09",
   "summary": {
-    "REGISTERED": 1
+    "NOT_REGISTERED": 1
   },
   "results": [
     {
-      "email": "d1nhnmm555@outlook.com",
-      "result": "REGISTERED",
-      "detail": "Use code 320876 to log in",
-      "subject": "Use code 320876 to log in",
-      "sender": "notification@email.meta.com",
-      "received": "2026-12-18T09:59:21Z",
-      "code": "320876"
+      "email": "a1rhft6666@outlook.com",
+      "result": "NOT_REGISTERED",
+      "detail": "Confirm your email for your new Meta account",
+      "subject": "Confirm your email for your new Meta account",
+      "sender": "security@account.meta.com",
+      "received": "2026-12-18T10:01:04Z",
+      "code": "803240"
     }
   ]
 }
