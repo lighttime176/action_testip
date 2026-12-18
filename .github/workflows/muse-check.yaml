@@ -1,0 +1,56 @@
+name: muse-check
+
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: '要检测的邮箱（多个用逗号分隔，例：abc@outlook.com,def@outlook.com）'
+        required: true
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      TZ: Asia/Shanghai
+      TARGET_EMAIL: ${{ inputs.email }}
+      MAIL_API: 'https://outlook.176468.xyz/api/external/emails'
+      MAIL_KEY: ${{ secrets.MAIL_KEY }}
+      CHECK_DIR: coco_check
+      MAIL_WAIT: '120'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - run: pip install -r requirements.txt
+
+      - name: Show env
+        run: |
+          echo "EMAIL=$env:TARGET_EMAIL"
+          echo "MAIL_KEY_SET=$([bool]$env:MAIL_KEY)"
+
+      - name: Run muse check
+        run: python muse_check_gh.py
+
+      - name: commit results
+        if: always()
+        run: |
+            git config --local user.email "action@github.com"
+            git config --local user.name "GitHub Action"
+            git add -A
+            git diff-index --quiet HEAD || (git commit -a -m "muse check result" --allow-empty)
+
+      - name: push changes
+        if: always()
+        uses: ad-m/github-push-action@v0.8.0
+        with:
+            github_token: ${{ secrets.TOKEN }}
+            branch: main
