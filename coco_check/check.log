@@ -1,85 +1,96 @@
 [   0.0s] ===== Muse 注册状态检测（Actions 直连，不输码）=====
-[   0.0s] 待测邮箱(5): f1ghjfgh766@outlook.com, g1bcbaa3@outlook.com, g1nvnvnn55@outlook.com, h1fddbf33@outlook.com, h1gdfg5555@outlook.com
-[   0.5s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
-[  11.0s] 
-[  11.0s] ---------- [1/5] f1ghjfgh766@outlook.com ----------
-[  11.0s] ===== 检测 f1ghjfgh766@outlook.com | 别名=f1ghjfgh766@outlook.com -> 主邮箱=corner176@outlook.com =====
-[  13.0s]   打开直连入口1: https://muse.ai/
-[  25.1s]   入口1 命中输入框
-[  25.1s]   页面: Download apps | A promotion for the desktop app is open. It offers a d
-[  29.2s]   第1次 值='f1ghjfgh766@outlook.com' Continue=enabled
-[  45.7s]   邮件基线 15 封
-[  46.4s]   Continue 已点击 11:13:16
-[  48.4s]   验证码页就绪（只等邮件，不输入验证码）
-[  48.4s]   [mail] 开始等邮件 别名=f1ghjfgh766@outlook.com 主邮箱=corner176@outlook.com 基线=15 超时=120s
-[  54.8s]   [mail] 收到 Meta 邮件 6s | Use code 885221 to log in | 发件人=notification@email.meta.com | 正文含目标地址=True
-[  54.8s]   [mail] 分类=REGISTERED | 验证码=885221（不输入）
-[  54.8s]   RESULT: REGISTERED | Use code 885221 to log in | notification@email.meta.com | 2026-12-18T11:13:19Z
-[  57.7s] 
-[  57.7s] ---------- [2/5] g1bcbaa3@outlook.com ----------
-[  57.7s] ===== 检测 g1bcbaa3@outlook.com | 别名=g1bcbaa3@outlook.com -> 主邮箱=cornerluossh@outlook.com =====
-[  58.4s]   打开直连入口1: https://muse.ai/
-[  69.3s]   入口1 命中输入框
-[  69.3s]   页面: Download apps | Muse, AI that gets it done for you | Muse, AI thatgets
-[  73.0s]   第1次 值='g1bcbaa3@outlook.com' Continue=enabled
-[  75.6s]   邮件基线 15 封
-[  76.3s]   Continue 已点击 11:13:46
-[  78.3s]   验证码页就绪（只等邮件，不输入验证码）
-[  78.3s]   [mail] 开始等邮件 别名=g1bcbaa3@outlook.com 主邮箱=cornerluossh@outlook.com 基线=15 超时=120s
-[ 109.3s]   [mail] 还在等邮件（30s，已见新邮件 0 封）
-[ 144.7s]   [mail] 还在等邮件（66s，已见新邮件 0 封）
-[ 175.7s]   [mail] 还在等邮件（97s，已见新邮件 0 封）
-[ 198.6s]   [mail] 等待超时（120s）没收到新的 Meta 邮件
-[ 198.6s]   RESULT: UNKNOWN NO_MAIL
-[ 201.2s] 
-[ 201.2s] ---------- [3/5] g1nvnvnn55@outlook.com ----------
-[ 201.2s] ===== 检测 g1nvnvnn55@outlook.com | 别名=g1nvnvnn55@outlook.com -> 主邮箱=cornerluossf@outlook.com =====
-[ 202.0s]   打开直连入口1: https://muse.ai/
-[ 214.0s]   入口1 命中输入框
-[ 214.0s]   页面: Download apps | Muse, AI that gets it done for you | Muse, AI thatgets
-[ 218.2s]   第1次 值='g1nvnvnn55@outlook.com' Continue=enabled
-[ 219.0s]   邮件基线 15 封
-[ 219.8s]   Continue 已点击 11:16:10
-[ 221.8s]   验证码页就绪（只等邮件，不输入验证码）
-[ 221.8s]   [mail] 开始等邮件 别名=g1nvnvnn55@outlook.com 主邮箱=cornerluossf@outlook.com 基线=15 超时=120s
-[ 259.0s]   [mail] 还在等邮件（37s，已见新邮件 0 封）
-[ 294.2s]   [mail] 还在等邮件（72s，已见新邮件 0 封）
-[ 330.1s]   [mail] 还在等邮件（108s，已见新邮件 0 封）
-[ 344.1s]   [mail] 等待超时（120s）没收到新的 Meta 邮件
-[ 344.1s]   RESULT: UNKNOWN NO_MAIL
-[ 347.9s] 
-[ 347.9s] ---------- [4/5] h1fddbf33@outlook.com ----------
-[ 347.9s] ===== 检测 h1fddbf33@outlook.com | 别名=h1fddbf33@outlook.com -> 主邮箱=cornerluossg@outlook.com =====
-[ 348.8s]   打开直连入口1: https://muse.ai/
-[ 360.9s]   入口1 命中输入框
-[ 360.9s]   页面: Download apps | Muse, AI that gets it done for you | Muse, AI thatgets
-[ 365.3s]   第1次 值='h1fddbf33@outlook.com' Continue=enabled
-[ 366.0s]   邮件基线 15 封
-[ 366.7s]   Continue 已点击 11:18:37
-[ 368.7s]   验证码页就绪（只等邮件，不输入验证码）
-[ 368.7s]   [mail] 开始等邮件 别名=h1fddbf33@outlook.com 主邮箱=cornerluossg@outlook.com 基线=15 超时=120s
-[ 374.9s]   [mail] 收到 Meta 邮件 6s | Use code 211169 to log in | 发件人=notification@email.meta.com | 正文含目标地址=True
-[ 374.9s]   [mail] 分类=REGISTERED | 验证码=211169（不输入）
-[ 374.9s]   RESULT: REGISTERED | Use code 211169 to log in | notification@email.meta.com | 2026-12-18T11:18:42Z
-[ 378.8s] 
-[ 378.8s] ---------- [5/5] h1gdfg5555@outlook.com ----------
-[ 378.8s] ===== 检测 h1gdfg5555@outlook.com | 别名=h1gdfg5555@outlook.com -> 主邮箱=cornerluossb@outlook.com =====
-[ 379.5s]   打开直连入口1: https://muse.ai/
-[ 391.1s]   入口1 命中输入框
-[ 391.1s]   页面: Download apps | Muse, AI that gets it done for you | Muse, AI thatgets
-[ 395.6s]   第1次 值='h1gdfg5555@outlook.com' Continue=enabled
-[ 396.2s]   邮件基线 15 封
-[ 396.9s]   Continue 已点击 11:19:07
-[ 399.0s]   验证码页就绪（只等邮件，不输入验证码）
-[ 399.0s]   [mail] 开始等邮件 别名=h1gdfg5555@outlook.com 主邮箱=cornerluossb@outlook.com 基线=15 超时=120s
-[ 404.8s]   [mail] 收到 Meta 邮件 6s | Use code 759458 to log in | 发件人=notification@email.meta.com | 正文含目标地址=True
-[ 404.8s]   [mail] 分类=REGISTERED | 验证码=759458（不输入）
-[ 404.8s]   RESULT: REGISTERED | Use code 759458 to log in | notification@email.meta.com | 2026-12-18T11:19:13Z
-[ 405.9s] 
-[ 405.9s] ===== 汇总 =====
-[ 405.9s] f1ghjfgh766@outlook.com          REGISTERED             Use code 885221 to log in
-[ 405.9s] g1bcbaa3@outlook.com             UNKNOWN                NO_MAIL_120s
-[ 405.9s] g1nvnvnn55@outlook.com           UNKNOWN                NO_MAIL_120s
-[ 405.9s] h1fddbf33@outlook.com            REGISTERED             Use code 211169 to log in
-[ 405.9s] h1gdfg5555@outlook.com           REGISTERED             Use code 759458 to log in
-[ 405.9s] 统计: 已注册=3, 未等到邮件=2
+[   0.0s] 待测邮箱(6): c1fgr444@outlook.com, d1nbhhh66@outlook.com, e1dfbg44@outlook.com, f1dfsadf344@outlook.com, g1bcbaa3@outlook.com, g1nvnvnn55@outlook.com
+[   0.4s] 浏览器路径: C:\Program Files\Google\Chrome\Application\chrome.exe
+[   6.1s] 
+[   6.1s] ---------- [1/6] c1fgr444@outlook.com ----------
+[   6.1s] ===== 检测 c1fgr444@outlook.com | 别名=c1fgr444@outlook.com -> 主邮箱=cornerluossd@outlook.com =====
+[   8.1s]   打开直连入口1: https://muse.ai/
+[  19.4s]   入口1 命中输入框
+[  19.4s]   页面: Download apps | A promotion for the desktop app is open. It offers a d
+[  23.1s]   第1次 值='c1fgr444@outlook.com' Continue=enabled
+[  24.3s]   邮件基线 15 封
+[  25.0s]   Continue 已点击 11:47:18
+[  27.0s]   验证码页就绪（只等邮件，不输入验证码）
+[  27.0s]   [mail] 开始等邮件 别名=c1fgr444@outlook.com 主邮箱=cornerluossd@outlook.com 基线=15 超时=120s
+[  40.0s]   [mail] 收到 Meta 邮件 13s | Confirm your email for your new Meta account | 发件人=security@account.meta.com | 正文含目标地址=True
+[  40.0s]   [mail] 分类=NOT_REGISTERED | 验证码=327854（不输入）
+[  40.0s]   RESULT: NOT_REGISTERED | Confirm your email for your new Meta account | security@account.meta.com | 2026-12-18T11:47:29Z
+[  43.3s] 
+[  43.3s] ---------- [2/6] d1nbhhh66@outlook.com ----------
+[  43.3s] ===== 检测 d1nbhhh66@outlook.com | 别名=d1nbhhh66@outlook.com -> 主邮箱=cornerluossc@outlook.com =====
+[  44.6s]   打开直连入口1: https://muse.ai/
+[  56.0s]   入口1 命中输入框
+[  56.0s]   页面: Download apps | Muse, AI that gets it done for you | Muse, AI thatgets
+[  60.0s]   第1次 值='d1nbhhh66@outlook.com' Continue=enabled
+[  66.2s]   邮件基线 15 封
+[  66.9s]   Continue 已点击 11:48:00
+[  68.9s]   验证码页就绪（只等邮件，不输入验证码）
+[  68.9s]   [mail] 开始等邮件 别名=d1nbhhh66@outlook.com 主邮箱=cornerluossc@outlook.com 基线=15 超时=120s
+[  98.6s]   [mail] 收到 Meta 邮件 30s | Confirm your email for your new Meta account | 发件人=security@account.meta.com | 正文含目标地址=True
+[  98.6s]   [mail] 分类=NOT_REGISTERED | 验证码=708981（不输入）
+[  98.6s]   RESULT: NOT_REGISTERED | Confirm your email for your new Meta account | security@account.meta.com | 2026-12-18T11:48:31Z
+[ 101.5s] 
+[ 101.5s] ---------- [3/6] e1dfbg44@outlook.com ----------
+[ 101.5s] ===== 检测 e1dfbg44@outlook.com | 别名=e1dfbg44@outlook.com -> 主邮箱=cornerluossg@outlook.com =====
+[ 103.3s]   打开直连入口1: https://muse.ai/
+[ 114.3s]   入口1 命中输入框
+[ 114.4s]   页面: Download apps | Muse, AI that gets it done for you | Muse, AI thatgets
+[ 118.3s]   第1次 值='e1dfbg44@outlook.com' Continue=enabled
+[ 118.9s]   邮件基线 15 封
+[ 119.6s]   Continue 已点击 11:48:53
+[ 121.6s]   验证码页就绪（只等邮件，不输入验证码）
+[ 121.6s]   [mail] 开始等邮件 别名=e1dfbg44@outlook.com 主邮箱=cornerluossg@outlook.com 基线=15 超时=120s
+[ 133.1s]   [mail] 收到 Meta 邮件 11s | Confirm your email for your new Meta account | 发件人=security@account.meta.com | 正文含目标地址=True
+[ 133.1s]   [mail] 分类=NOT_REGISTERED | 验证码=236959（不输入）
+[ 133.1s]   RESULT: NOT_REGISTERED | Confirm your email for your new Meta account | security@account.meta.com | 2026-12-18T11:49:01Z
+[ 137.0s] 
+[ 137.0s] ---------- [4/6] f1dfsadf344@outlook.com ----------
+[ 137.0s] ===== 检测 f1dfsadf344@outlook.com | 别名=f1dfsadf344@outlook.com -> 主邮箱=cornerluosse@outlook.com =====
+[ 137.7s]   打开直连入口1: https://muse.ai/
+[ 149.2s]   入口1 命中输入框
+[ 149.2s]   页面: Download apps | Muse, AI that gets it done for you | Muse, AI thatgets
+[ 153.5s]   第1次 值='f1dfsadf344@outlook.com' Continue=enabled
+[ 154.1s]   邮件基线 15 封
+[ 154.9s]   Continue 已点击 11:49:28
+[ 156.9s]   验证码页就绪（只等邮件，不输入验证码）
+[ 156.9s]   [mail] 开始等邮件 别名=f1dfsadf344@outlook.com 主邮箱=cornerluosse@outlook.com 基线=15 超时=120s
+[ 162.5s]   [mail] 收到 Meta 邮件 6s | Confirm your email for your new Meta account | 发件人=security@account.meta.com | 正文含目标地址=True
+[ 162.5s]   [mail] 分类=NOT_REGISTERED | 验证码=742866（不输入）
+[ 162.5s]   RESULT: NOT_REGISTERED | Confirm your email for your new Meta account | security@account.meta.com | 2026-12-18T11:49:35Z
+[ 164.6s] 
+[ 164.6s] ---------- [5/6] g1bcbaa3@outlook.com ----------
+[ 164.6s] ===== 检测 g1bcbaa3@outlook.com | 别名=g1bcbaa3@outlook.com -> 主邮箱=cornerluossh@outlook.com =====
+[ 165.9s]   打开直连入口1: https://muse.ai/
+[ 178.7s]   入口1 命中输入框
+[ 178.7s]   页面: Download apps | Muse, AI that gets it done for you | Muse, AI thatgets
+[ 183.0s]   第1次 值='g1bcbaa3@outlook.com' Continue=enabled
+[ 183.7s]   邮件基线 15 封
+[ 184.4s]   Continue 已点击 11:49:58
+[ 186.4s]   验证码页就绪（只等邮件，不输入验证码）
+[ 186.4s]   [mail] 开始等邮件 别名=g1bcbaa3@outlook.com 主邮箱=cornerluossh@outlook.com 基线=15 超时=120s
+[ 192.2s]   [mail] 收到 Meta 邮件 6s | Use code 691218 to log in | 发件人=notification@email.meta.com | 正文含目标地址=True
+[ 192.2s]   [mail] 分类=REGISTERED | 验证码=691218（不输入）
+[ 192.2s]   RESULT: REGISTERED | Use code 691218 to log in | notification@email.meta.com | 2026-12-18T11:50:03Z
+[ 195.1s] 
+[ 195.1s] ---------- [6/6] g1nvnvnn55@outlook.com ----------
+[ 195.1s] ===== 检测 g1nvnvnn55@outlook.com | 别名=g1nvnvnn55@outlook.com -> 主邮箱=cornerluossf@outlook.com =====
+[ 195.8s]   打开直连入口1: https://muse.ai/
+[ 207.7s]   入口1 命中输入框
+[ 207.7s]   页面: Download apps | Muse, AI that gets it done for you | Muse, AI thatgets
+[ 211.7s]   第1次 值='g1nvnvnn55@outlook.com' Continue=enabled
+[ 212.6s]   邮件基线 15 封
+[ 213.2s]   Continue 已点击 11:50:26
+[ 215.2s]   验证码页就绪（只等邮件，不输入验证码）
+[ 215.2s]   [mail] 开始等邮件 别名=g1nvnvnn55@outlook.com 主邮箱=cornerluossf@outlook.com 基线=15 超时=120s
+[ 226.9s]   [mail] 收到 Meta 邮件 12s | Confirm your email for your new Meta account | 发件人=security@account.meta.com | 正文含目标地址=True
+[ 226.9s]   [mail] 分类=NOT_REGISTERED | 验证码=911245（不输入）
+[ 226.9s]   RESULT: NOT_REGISTERED | Confirm your email for your new Meta account | security@account.meta.com | 2026-12-18T11:50:40Z
+[ 228.0s] 
+[ 228.0s] ===== 汇总 =====
+[ 228.0s] c1fgr444@outlook.com             NOT_REGISTERED         Confirm your email for your new Meta account
+[ 228.0s] d1nbhhh66@outlook.com            NOT_REGISTERED         Confirm your email for your new Meta account
+[ 228.0s] e1dfbg44@outlook.com             NOT_REGISTERED         Confirm your email for your new Meta account
+[ 228.0s] f1dfsadf344@outlook.com          NOT_REGISTERED         Confirm your email for your new Meta account
+[ 228.0s] g1bcbaa3@outlook.com             REGISTERED             Use code 691218 to log in
+[ 228.0s] g1nvnvnn55@outlook.com           NOT_REGISTERED         Confirm your email for your new Meta account
+[ 228.0s] 统计: 未注册=5, 已注册=1
