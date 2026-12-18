@@ -1,30 +1,21 @@
 {
-  "time": "2026-12-18 10:28:43",
+  "time": "2026-12-18 10:39:41",
   "summary": {
-    "NOT_REGISTERED": 4,
-    "UNKNOWN": 1
+    "NOT_REGISTERED": 2,
+    "UNKNOWN": 3
   },
   "results": [
     {
-      "email": "a1fgrgrttt5@outlook.com",
+      "email": "c1fdggee33@outlook.com",
       "result": "NOT_REGISTERED",
       "detail": "Confirm your email for your new Meta account",
       "subject": "Confirm your email for your new Meta account",
       "sender": "security@account.meta.com",
-      "received": "2026-12-18T10:24:19Z",
-      "code": "823789"
+      "received": "2026-12-18T10:31:49Z",
+      "code": "547959"
     },
     {
-      "email": "a1nnhj666@outlook.com",
-      "result": "NOT_REGISTERED",
-      "detail": "Confirm your email for your new Meta account",
-      "subject": "Confirm your email for your new Meta account",
-      "sender": "security@account.meta.com",
-      "received": "2026-12-18T10:25:10Z",
-      "code": "605601"
-    },
-    {
-      "email": "b1gfhll9@outlook.com",
+      "email": "c1fgr444@outlook.com",
       "result": "UNKNOWN",
       "detail": "NO_MAIL_120s",
       "subject": "",
@@ -33,22 +24,31 @@
       "code": ""
     },
     {
-      "email": "c1dsfddff33@outlook.com",
-      "result": "NOT_REGISTERED",
-      "detail": "Confirm your email for your new Meta account",
-      "subject": "Confirm your email for your new Meta account",
-      "sender": "security@account.meta.com",
-      "received": "2026-12-18T10:28:11Z",
-      "code": "619051"
+      "email": "d1nbhhh66@outlook.com",
+      "result": "UNKNOWN",
+      "detail": "NO_MAIL_120s",
+      "subject": "",
+      "sender": "",
+      "received": "",
+      "code": ""
     },
     {
-      "email": "c1fafs222@outlook.com",
+      "email": "e1bgfdg5@outlook.com",
       "result": "NOT_REGISTERED",
       "detail": "Confirm your email for your new Meta account",
       "subject": "Confirm your email for your new Meta account",
       "sender": "security@account.meta.com",
-      "received": "2026-12-18T10:28:42Z",
-      "code": "640683"
+      "received": "2026-12-18T10:37:11Z",
+      "code": "685978"
+    },
+    {
+      "email": "e1dfbg44@outlook.com",
+      "result": "UNKNOWN",
+      "detail": "NO_MAIL_120s",
+      "subject": "",
+      "sender": "",
+      "received": "",
+      "code": ""
     }
   ]
 }
