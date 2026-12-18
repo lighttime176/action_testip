@@ -1,54 +1,55 @@
 {
-  "time": "2026-12-18 10:39:41",
+  "time": "2026-12-18 11:00:13",
   "summary": {
-    "NOT_REGISTERED": 2,
-    "UNKNOWN": 3
+    "REGISTERED": 1,
+    "NOT_REGISTERED": 3,
+    "UNKNOWN": 1
   },
   "results": [
     {
-      "email": "c1fdggee33@outlook.com",
+      "email": "e1gfdh5@outlook.com",
+      "result": "REGISTERED",
+      "detail": "Use code 718926 to log in",
+      "subject": "Use code 718926 to log in",
+      "sender": "notification@email.meta.com",
+      "received": "2026-12-18T10:55:33Z",
+      "code": "718926"
+    },
+    {
+      "email": "e1vbfgdb@outlook.com",
       "result": "NOT_REGISTERED",
       "detail": "Confirm your email for your new Meta account",
       "subject": "Confirm your email for your new Meta account",
       "sender": "security@account.meta.com",
-      "received": "2026-12-18T10:31:49Z",
-      "code": "547959"
+      "received": "2026-12-18T10:56:10Z",
+      "code": "512051"
     },
     {
-      "email": "c1fgr444@outlook.com",
-      "result": "UNKNOWN",
-      "detail": "NO_MAIL_120s",
-      "subject": "",
-      "sender": "",
-      "received": "",
-      "code": ""
-    },
-    {
-      "email": "d1nbhhh66@outlook.com",
-      "result": "UNKNOWN",
-      "detail": "NO_MAIL_120s",
-      "subject": "",
-      "sender": "",
-      "received": "",
-      "code": ""
-    },
-    {
-      "email": "e1bgfdg5@outlook.com",
+      "email": "f1bnb66hn@outlook.com",
       "result": "NOT_REGISTERED",
       "detail": "Confirm your email for your new Meta account",
       "subject": "Confirm your email for your new Meta account",
       "sender": "security@account.meta.com",
-      "received": "2026-12-18T10:37:11Z",
-      "code": "685978"
+      "received": "2026-12-18T10:56:44Z",
+      "code": "658804"
     },
     {
-      "email": "e1dfbg44@outlook.com",
+      "email": "f1dfsadf344@outlook.com",
       "result": "UNKNOWN",
       "detail": "NO_MAIL_120s",
       "subject": "",
       "sender": "",
       "received": "",
       "code": ""
+    },
+    {
+      "email": "f1gfhhn5@outlook.com",
+      "result": "NOT_REGISTERED",
+      "detail": "Confirm your email for your new Meta account",
+      "subject": "Confirm your email for your new Meta account",
+      "sender": "security@account.meta.com",
+      "received": "2026-12-18T11:00:05Z",
+      "code": "609130"
     }
   ]
 }
